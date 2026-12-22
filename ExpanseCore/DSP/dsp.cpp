@@ -10,7 +10,7 @@
 #include "dsp.h"
 #include "sin.h"
 #include "packed.h"
-#include "complex.h"
+#include "blam_complex.h"
 #include "circular.h"
 #include "circular_mono.h"
 #include "oversample.h"

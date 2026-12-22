@@ -14,7 +14,7 @@ No Reason Studios SDK files (`Jukebox.h`, `JukeboxTypes.h`, SDK libraries) are i
 
 RackExtension DSP:
 
-- `cc_seq.cpp/.h`, `circular_mono.cpp/.h`, `complex.h`
+- `cc_seq.cpp/.h`, `circular_mono.cpp/.h`, `blam_complex.h` (renamed from `complex.h` so Apple SDK modules are not shadowed)
 - `compressor.cpp/.h`, `debug.cpp/.h`, `delay.cpp/.h`, `distortion.cpp/.h`
 - `dsp.cpp/.h`, `effects.cpp/.h`, `envelope.cpp/.h`, `eq.cpp/.h`
 - `lfos.cpp/.h`, `note_seq.cpp/.h`, `oscillators.cpp/.h`, `outputs.h`

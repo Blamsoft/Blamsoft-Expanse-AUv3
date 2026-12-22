@@ -18,7 +18,7 @@
 #include "resample.h"
 #include "vcf.h"
 #include "packed.h"
-#include "complex.h"
+#include "blam_complex.h"
 #include "wavetables.h"
 #include "oscillators.h"
 #include "voice.h"

@@ -3,7 +3,7 @@
 #include "ExpanseHost.h"
 #include "debug.h"
 #include "dsp.h"
-#include "complex.h"
+#include "blam_complex.h"
 #include "properties.h"
 #include "outputs.h"
 #include "simd.h"
