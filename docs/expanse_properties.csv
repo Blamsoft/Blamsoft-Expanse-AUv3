@@ -1,0 +1,643 @@
+owner,name,type,property_tag,default,steps,ui_name,persistence,line
+document_owner,pitch_bend,performance_pitchbend,0,,,Pitch Wheel,,8
+document_owner,mod_wheel,performance_modwheel,1,,,Mod Wheel,,12
+document_owner,expression,performance_expression,2,,,,,16
+document_owner,aftertouch,performance_aftertouch,3,,,,,19
+document_owner,breath_control,performance_breathcontrol,4,,,,,22
+document_owner,sustain_pedal,performance_sustainpedal,5,,,,,25
+document_owner,pitch_wheel_range,number,6,2,25,Pitch Wheel Range,,28
+document_owner,polyphony,number,7,7,12,Polyphony,,61
+document_owner,legato,number,8,0,2,Keyboard Mode,,81
+document_owner,portamento_amount,number,9,0,,Portamento,,91
+document_owner,portamento_mode,number,10,1,2,Portamento Mode,,103
+document_owner,portamento_glide_mode,number,11,1,2,Glide Mode,,113
+document_owner,portamento_time_mode,number,12,0,2,Time Mode,,123
+document_owner,volume,number,13,0.7,,Volume,,133
+document_owner,note_seq_mode,number,14,0,6,Note Sequencer Mode,,149
+document_owner,note_seq_rate,number,15,7,15,Note Sequencer Rate,,163
+document_owner,note_seq_swing,number,16,0.5,,Note Sequencer Swing,,186
+document_owner,note_seq_direction,number,17,0,5,Note Sequencer Direction,,198
+document_owner,note_seq_select,number,18,0,2,Note Sequencer Steps Range,,211
+document_owner,note_seq_num_steps,number,19,3,jbox.number{,Note Sequencer Number of Steps,,221
+document_owner,note_seq_notes,string,20,"""84100000841000008410000084100000841000008410000084100000841000008410000084100000841000008410000084100000841000008410000084100000""",,Note Sequencer Notes,,234
+document_owner,note_seq_gates,string,21,"""7e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e000000""",,Note Sequencer Gates,,239
+document_owner,note_seq_velocities,string,22,"""7e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e000000""",,Note Sequencer Velocities,,244
+document_owner,cc_seq_mode,number,23,0,6,CC Sequencer Mode,,249
+document_owner,cc_seq_rate,number,24,7,15,CC Sequencer Rate,,263
+document_owner,cc_seq_swing,number,25,0.5,,CC Sequencer Swing,,286
+document_owner,cc_seq_direction,number,26,0,5,CC Sequencer Direction,,298
+document_owner,cc_seq_select,number,27,0,2,CC Sequencer Steps Range,,311
+document_owner,cc_seq_num_steps,number,28,3,jbox.number{,CC Sequencer Number of Steps,,321
+document_owner,cc_seq_cc1,string,29,"""7e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e000000""",,CC Sequencer CC 1,,334
+document_owner,cc_seq_cc2,string,30,"""7e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e0000007e000000""",,CC Sequencer CC 2,,339
+document_owner,cc_seq_cc1_lag,number,31,0,,CC Sequencer CC 1 Lag,,344
+document_owner,cc_seq_cc2_lag,number,32,0,,CC Sequencer CC 2 Lag,,356
+document_owner,osc_select,number,33,0,4,OSC Selection,,368
+document_owner,osc1_wavetable_select,number,34,1000,1001,OSC 1 Waveform,,381
+document_owner,osc2_wavetable_select,number,35,1000,1001,OSC 2 Waveform,,394
+document_owner,osc3_wavetable_select,number,36,1000,1001,OSC 3 Waveform,,407
+document_owner,osc4_wavetable_select,number,37,1000,1001,OSC 4 Waveform,,420
+document_owner,osc1_wavetable_position,number,38,0.501960784313725,,OSC 1 Wavetable Position,,433
+document_owner,osc2_wavetable_position,number,39,0.501960784313725,,OSC 2 Wavetable Position,,445
+document_owner,osc3_wavetable_position,number,40,0.501960784313725,,OSC 3 Wavetable Position,,457
+document_owner,osc4_wavetable_position,number,41,0.501960784313725,,OSC 4 Wavetable Position,,469
+document_owner,osc1_morph_select,number,42,0,19,OSC 1 Morph Selection,,481
+document_owner,osc2_morph_select,number,43,0,19,OSC 2 Morph Selection,,508
+document_owner,osc3_morph_select,number,44,0,19,OSC 3 Morph Selection,,535
+document_owner,osc4_morph_select,number,45,0,19,OSC 4 Morph Selection,,562
+document_owner,osc1_env_morph_select,number,46,1,3,OSC 1 Envelope Morph Selection,,589
+document_owner,osc2_env_morph_select,number,47,1,3,OSC 2 Envelope Morph Selection,,600
+document_owner,osc3_env_morph_select,number,48,1,3,OSC 3 Envelope Morph Selection,,611
+document_owner,osc4_env_morph_select,number,49,1,3,OSC 4 Envelope Morph Selection,,622
+document_owner,osc1_random,number,50,1,,OSC 1 Random Phase,,633
+document_owner,osc2_random,number,51,1,,OSC 2 Random Phase,,645
+document_owner,osc3_random,number,52,1,,OSC 3 Random Phase,,657
+document_owner,osc4_random,number,53,1,,OSC 4 Random Phase,,669
+document_owner,osc1_noise,number,54,0,,OSC 1 Noise Amount,,681
+document_owner,osc2_noise,number,55,0,,OSC 2 Noise Amount,,693
+document_owner,osc3_noise,number,56,0,,OSC 3 Noise Amount,,705
+document_owner,osc4_noise,number,57,0,,OSC 4 Noise Amount,,717
+document_owner,osc1_mod1_select,number,58,0,26,OSC 1 Mod 1 Selection,,729
+document_owner,osc2_mod1_select,number,59,0,26,OSC 2 Mod 1 Selection,,763
+document_owner,osc3_mod1_select,number,60,0,26,OSC 3 Mod 1 Selection,,797
+document_owner,osc4_mod1_select,number,61,0,26,OSC 4 Mod 1 Selection,,831
+document_owner,osc1_mod2_select,number,62,0,26,OSC 1 Mod 2 Selection,,865
+document_owner,osc2_mod2_select,number,63,0,26,OSC 2 Mod 2 Selection,,899
+document_owner,osc3_mod2_select,number,64,0,26,OSC 3 Mod 2 Selection,,933
+document_owner,osc4_mod2_select,number,65,0,26,OSC 4 Mod 2 Selection,,967
+document_owner,osc1_mod3_select,number,66,0,35,OSC 1 Mod 3 Selection,,1001
+document_owner,osc2_mod3_select,number,67,0,35,OSC 2 Mod 3 Selection,,1044
+document_owner,osc3_mod3_select,number,68,0,35,OSC 3 Mod 3 Selection,,1087
+document_owner,osc4_mod3_select,number,69,0,35,OSC 4 Mod 3 Selection,,1130
+document_owner,osc1_mod1_amount,number,70,0,,OSC 1 Mod 1 Amount,,1173
+document_owner,osc2_mod1_amount,number,71,0,,OSC 2 Mod 1 Amount,,1185
+document_owner,osc3_mod1_amount,number,72,0,,OSC 3 Mod 1 Amount,,1197
+document_owner,osc4_mod1_amount,number,73,0,,OSC 4 Mod 1 Amount,,1209
+document_owner,osc1_mod2_amount,number,74,0,,OSC 1 Mod 2 Amount,,1221
+document_owner,osc2_mod2_amount,number,75,0,,OSC 2 Mod 2 Amount,,1233
+document_owner,osc3_mod2_amount,number,76,0,,OSC 3 Mod 2 Amount,,1245
+document_owner,osc4_mod2_amount,number,77,0,,OSC 4 Mod 2 Amount,,1257
+document_owner,osc1_mod3_amount,number,78,0,,OSC 1 Mod 3 Amount,,1269
+document_owner,osc2_mod3_amount,number,79,0,,OSC 2 Mod 3 Amount,,1281
+document_owner,osc3_mod3_amount,number,80,0,,OSC 3 Mod 3 Amount,,1293
+document_owner,osc4_mod3_amount,number,81,0,,OSC 4 Mod 3 Amount,,1305
+document_owner,osc1_mod1_post,number,82,0,2,OSC 1 Mod 1 Routing,,1317
+document_owner,osc2_mod1_post,number,83,0,2,OSC 2 Mod 1 Routing,,1327
+document_owner,osc3_mod1_post,number,84,0,2,OSC 3 Mod 1 Routing,,1337
+document_owner,osc4_mod1_post,number,85,0,2,OSC 4 Mod 1 Routing,,1347
+document_owner,osc1_mod2_post,number,86,0,2,OSC 1 Mod 2 Routing,,1357
+document_owner,osc2_mod2_post,number,87,0,2,OSC 2 Mod 2 Routing,,1367
+document_owner,osc3_mod2_post,number,88,0,2,OSC 3 Mod 2 Routing,,1377
+document_owner,osc4_mod2_post,number,89,0,2,OSC 4 Mod 2 Routing,,1387
+document_owner,osc1_mod3_post,number,90,0,2,OSC 1 Mod 3 Routing,,1397
+document_owner,osc2_mod3_post,number,91,0,2,OSC 2 Mod 3 Routing,,1407
+document_owner,osc3_mod3_post,number,92,0,2,OSC 3 Mod 3 Routing,,1417
+document_owner,osc4_mod3_post,number,93,0,2,OSC 4 Mod 3 Routing,,1427
+document_owner,main_display_select,number,94,0,4,Main Display Page,,1437
+document_owner,osc_copy_buffer,string,95,"""""",,Oscillator Copy Buffer,none,1449
+document_owner,harmonics_copy_buffer,string,96,"""""",,Oscillator Harmonics Copy Buffer,none,1455
+document_owner,eq_copy_buffer,string,97,"""""",,Oscillator EQ Copy Buffer,none,1461
+document_owner,env_copy_buffer,string,98,"""""",,Envelope Copy Buffer,none,1467
+document_owner,editor_copy_buffer,string,99,"""""",,Editor Copy Buffer,none,1473
+document_owner,osc1_magnitudes,string,100,"""7f000000""",,OSC 1 Magnitudes,,1479
+document_owner,osc1_phases,string,101,"""00000000""",,OSC 1 Phases,,1484
+document_owner,osc2_magnitudes,string,102,"""7f000000""",,OSC 2 Magnitudes,,1489
+document_owner,osc2_phases,string,103,"""00000000""",,OSC 2 Phases,,1494
+document_owner,osc3_magnitudes,string,104,"""7f000000""",,OSC 3 Magnitudes,,1499
+document_owner,osc3_phases,string,105,"""00000000""",,OSC 3 Phases,,1504
+document_owner,osc4_magnitudes,string,106,"""7f000000""",,OSC 4 Magnitudes,,1509
+document_owner,osc4_phases,string,107,"""00000000""",,OSC 4 Phases,,1514
+document_owner,osc1_kbd,number,108,1,,OSC 1 Keyboard Tracking,,1519
+document_owner,osc2_kbd,number,109,1,,OSC 2 Keyboard Tracking,,1531
+document_owner,osc3_kbd,number,110,1,,OSC 3 Keyboard Tracking,,1543
+document_owner,osc4_kbd,number,111,1,,OSC 4 Keyboard Tracking,,1555
+document_owner,osc1_drift,number,112,0,,OSC 1 Drift,,1567
+document_owner,osc2_drift,number,113,0,,OSC 2 Drift,,1579
+document_owner,osc3_drift,number,114,0,,OSC 3 Drift,,1591
+document_owner,osc4_drift,number,115,0,,OSC 4 Drift,,1603
+document_owner,harmonics_updating_string,string,116,"""""",,Harmonics Updating String,none,1615
+document_owner,osc1_octave,number,117,3,7,OSC 1 Octave,,1621
+document_owner,osc2_octave,number,118,3,7,OSC 2 Octave,,1634
+document_owner,osc3_octave,number,119,3,7,OSC 3 Octave,,1647
+document_owner,osc4_octave,number,120,3,7,OSC 4 Octave,,1660
+document_owner,osc1_semi,number,121,11,23,OSC 1 Semitones,,1673
+document_owner,osc2_semi,number,122,11,23,OSC 2 Semitones,,1686
+document_owner,osc3_semi,number,123,11,23,OSC 3 Semitones,,1699
+document_owner,osc4_semi,number,124,11,23,OSC 4 Semitones,,1712
+document_owner,osc1_fine,number,125,0.5,,OSC 1 Fine Tune,,1725
+document_owner,osc2_fine,number,126,0.5,,OSC 2 Fine Tune,,1737
+document_owner,osc3_fine,number,127,0.5,,OSC 3 Fine Tune,,1749
+document_owner,osc4_fine,number,128,0.5,,OSC 4 Fine Tune,,1761
+document_owner,osc1_unison_tuning,number,129,3,10,OSC 1 Unison Tuning,,1773
+document_owner,osc2_unison_tuning,number,130,3,10,OSC 2 Unison Tuning,,1791
+document_owner,osc3_unison_tuning,number,131,3,10,OSC 3 Unison Tuning,,1809
+document_owner,osc4_unison_tuning,number,132,3,10,OSC 4 Unison Tuning,,1827
+document_owner,osc1_unison_density,number,133,0,8,OSC 1 Unison Density,,1845
+document_owner,osc2_unison_density,number,134,0,8,OSC 2 Unison Density,,1858
+document_owner,osc3_unison_density,number,135,0,8,OSC 3 Unison Density,,1871
+document_owner,osc4_unison_density,number,136,0,8,OSC 4 Unison Density,,1884
+document_owner,osc1_unison_blend,number,137,1,,OSC 1 Unison Blend,,1897
+document_owner,osc2_unison_blend,number,138,1,,OSC 2 Unison Blend,,1909
+document_owner,osc3_unison_blend,number,139,1,,OSC 3 Unison Blend,,1921
+document_owner,osc4_unison_blend,number,140,1,,OSC 4 Unison Blend,,1933
+document_owner,osc1_unison_detune,number,141,0,,OSC 1 Unison Detune,,1945
+document_owner,osc2_unison_detune,number,142,0,,OSC 2 Unison Detune,,1957
+document_owner,osc3_unison_detune,number,143,0,,OSC 3 Unison Detune,,1969
+document_owner,osc4_unison_detune,number,144,0,,OSC 4 Unison Detune,,1981
+document_owner,osc1_unison_spread,number,145,0,,OSC 1 Unison Spread,,1993
+document_owner,osc2_unison_spread,number,146,0,,OSC 2 Unison Spread,,2005
+document_owner,osc3_unison_spread,number,147,0,,OSC 3 Unison Spread,,2017
+document_owner,osc4_unison_spread,number,148,0,,OSC 4 Unison Spread,,2029
+document_owner,osc1_pan,number,149,0.5,,OSC 1 Pan,,2041
+document_owner,osc2_pan,number,150,0.5,,OSC 2 Pan,,2053
+document_owner,osc3_pan,number,151,0.5,,OSC 3 Pan,,2065
+document_owner,osc4_pan,number,152,0.5,,OSC 4 Pan,,2077
+document_owner,osc1_mix,number,153,1.0,,OSC 1 Level,,2089
+document_owner,osc2_mix,number,154,0,,OSC 2 Level,,2105
+document_owner,osc3_mix,number,155,0,,OSC 3 Level,,2121
+document_owner,osc4_mix,number,156,0,,OSC 4 Level,,2137
+document_owner,osc1_filter12_mix,number,157,0,,OSC 1 Filter 1-2 Mix,,2153
+document_owner,osc2_filter12_mix,number,158,0,,OSC 2 Filter 1-2 Mix,,2165
+document_owner,osc3_filter12_mix,number,159,0,,OSC 3 Filter 1-2 Mix,,2177
+document_owner,osc4_filter12_mix,number,160,0,,OSC 4 Filter 1-2 Mix,,2189
+document_owner,osc1_solo,boolean,161,false,2,OSC 1 Solo,,2201
+document_owner,osc2_solo,boolean,162,false,2,OSC 2 Solo,,2212
+document_owner,osc3_solo,boolean,163,false,2,OSC 3 Solo,,2223
+document_owner,osc4_solo,boolean,164,false,2,OSC 4 Solo,,2234
+document_owner,osc1_eq_draw_points,string,165,"""000000007e0000007e0000007f0000007e0000007e000000""",,OSC 1 EQ Editor Points,,2245
+document_owner,osc2_eq_draw_points,string,166,"""000000007e0000007e0000007f0000007e0000007e000000""",,OSC 2 EQ Editor Points,,2250
+document_owner,osc3_eq_draw_points,string,167,"""000000007e0000007e0000007f0000007e0000007e000000""",,OSC 3 EQ Editor Points,,2255
+document_owner,osc4_eq_draw_points,string,168,"""000000007e0000007e0000007f0000007e0000007e000000""",,OSC 4 EQ Editor Points,,2260
+document_owner,osc1_eq_enable,number,169,0,2,OSC 1 EQ Enable,,2265
+document_owner,osc2_eq_enable,number,170,0,2,OSC 2 EQ Enable,,2275
+document_owner,osc3_eq_enable,number,171,0,2,OSC 3 EQ Enable,,2285
+document_owner,osc4_eq_enable,number,172,0,2,OSC 4 EQ Enable,,2295
+document_owner,osc1_eq_offset,number,173,0.5,,OSC 1 EQ Octave Offset,,2305
+document_owner,osc2_eq_offset,number,174,0.5,,OSC 2 EQ Octave Offset,,2317
+document_owner,osc3_eq_offset,number,175,0.5,,OSC 3 EQ Octave Offset,,2329
+document_owner,osc4_eq_offset,number,176,0.5,,OSC 4 EQ Octave Offset,,2341
+document_owner,osc1_eq_depth,number,177,0.5,,OSC 1 EQ Depth,,2353
+document_owner,osc2_eq_depth,number,178,0.5,,OSC 2 EQ Depth,,2365
+document_owner,osc3_eq_depth,number,179,0.5,,OSC 3 EQ Depth,,2377
+document_owner,osc4_eq_depth,number,180,0.5,,OSC 4 EQ Depth,,2389
+document_owner,filter1_type,number,181,1,33,Filter 1 Type,,2401
+document_owner,filter1_frequency,number,182,0.75,,Filter 1 Cutoff,,2442
+document_owner,filter1_resonance,number,183,0,,Filter 1 Resonance,,2458
+document_owner,filter1_kbd_amount,number,184,0,,Filter 1 Keyboard Tracking,,2470
+document_owner,filter1_env_amount,number,185,0.5,,Filter 1 Envelope Amount,,2482
+document_owner,filter1_env_select,number,186,0,5,Filter 1 Envelope Selection,,2494
+document_owner,filter_1_to_2,boolean,187,false,2,Filter 1 to Filter 2,,2507
+document_owner,filter2_type,number,188,0,33,Filter 2 Type,,2518
+document_owner,filter2_frequency,number,189,0.75,,Filter 2 Cutoff,,2559
+document_owner,filter2_resonance,number,190,0,,Filter 2 Resonance,,2575
+document_owner,filter2_kbd_amount,number,191,0,,Filter 2 Keyboard Tracking,,2587
+document_owner,filter2_env_amount,number,192,0.5,,Filter 2 Envelope Amount,,2599
+document_owner,filter2_env_select,number,193,1,5,Filter 2 Envelope Selection,,2611
+document_owner,lfo_select,number,194,0,3,LFO Selection,,2624
+document_owner,lfo1_rate,number,195,0.25,,LFO 1 Rate,,2637
+document_owner,lfo2_rate,number,196,0.25,,LFO 2 Rate,,2653
+document_owner,lfo3_rate,number,197,0.25,,LFO 3 Rate,,2669
+document_owner,lfo1_fade,number,198,0,,LFO 1 Fade,,2685
+document_owner,lfo2_fade,number,199,0,,LFO 2 Fade,,2697
+document_owner,lfo3_fade,number,200,0,,LFO 3 Fade,,2709
+document_owner,lfo1_lag,number,201,0,,LFO 1 Lag,,2721
+document_owner,lfo2_lag,number,202,0,,LFO 2 Lag,,2733
+document_owner,lfo3_lag,number,203,0,,LFO 3 Lag,,2745
+document_owner,lfo1_sync,number,204,0,26,LFO 1 Sync,,2757
+document_owner,lfo2_sync,number,205,0,26,LFO 2 Sync,,2791
+document_owner,lfo3_sync,number,206,0,26,LFO 3 Sync,,2825
+document_owner,lfo1_scale,number,207,0,13,LFO 1 Scale Source,,2859
+document_owner,lfo2_scale,number,208,0,13,LFO 2 Scale Source,,2880
+document_owner,lfo3_scale,number,209,0,13,LFO 3 Scale Source,,2901
+document_owner,lfo1_scale_amt,number,210,1,,LFO 1 Scale Amount,,2922
+document_owner,lfo2_scale_amt,number,211,1,,LFO 2 Scale Amount,,2934
+document_owner,lfo3_scale_amt,number,212,1,,LFO 3 Scale Amount,,2946
+document_owner,lfo1_target_1,number,213,0.5,,LFO 1 Target 1 Amount,,2958
+document_owner,lfo2_target_1,number,214,0.5,,LFO 2 Target 1 Amount,,2970
+document_owner,lfo3_target_1,number,215,0.5,,LFO 3 Target 1 Amount,,2982
+document_owner,lfo1_target_2,number,216,0.5,,LFO 1 Target 2 Amount,,2994
+document_owner,lfo2_target_2,number,217,0.5,,LFO 2 Target 2 Amount,,3006
+document_owner,lfo3_target_2,number,218,0.5,,LFO 3 Target 2 Amount,,3018
+document_owner,lfo1_target_3,number,219,0.5,,LFO 1 Target 3 Amount,,3030
+document_owner,lfo2_target_3,number,220,0.5,,LFO 2 Target 3 Amount,,3042
+document_owner,lfo3_target_3,number,221,0.5,,LFO 3 Target 3 Amount,,3054
+document_owner,lfo1_target_4,number,222,0.5,,LFO 1 Target 4 Amount,,3066
+document_owner,lfo2_target_4,number,223,0.5,,LFO 2 Target 4 Amount,,3078
+document_owner,lfo3_target_4,number,224,0.5,,LFO 3 Target 4 Amount,,3090
+document_owner,lfo1_waveform,number,225,0,64,LFO 1 Waveform,,3102
+document_owner,lfo2_waveform,number,226,0,64,LFO 2 Waveform,,3115
+document_owner,lfo3_waveform,number,227,0,64,LFO 3 Waveform,,3128
+document_owner,mod_env_select,number,228,0,3,Mod Envelope Selection,,3141
+document_owner,env_updating_string,string,229,"""""",,Envelope Updating String,none,3154
+document_owner,mod_env1_mode,number,230,2,8,Mod Envelope 1 Mode,,3160
+document_owner,mod_env2_mode,number,231,2,8,Mod Envelope 2 Mode,,3176
+document_owner,mod_env3_mode,number,232,2,8,Mod Envelope 3 Mode,,3192
+document_owner,mod_env1_units,number,233,0,2,Mod Envelope 1 Units,,3208
+document_owner,mod_env2_units,number,234,0,2,Mod Envelope 2 Units,,3218
+document_owner,mod_env3_units,number,235,0,2,Mod Envelope 3 Units,,3228
+document_owner,mod_env1_loop,number,236,0,27,Mod Envelope 1 Loop,,3238
+document_owner,mod_env2_loop,number,237,0,27,Mod Envelope 2 Loop,,3273
+document_owner,mod_env3_loop,number,238,0,27,Mod Envelope 3 Loop,,3308
+document_owner,mod_env1_scale,number,239,0,12,Mod Envelope 1 Scale,,3343
+document_owner,mod_env2_scale,number,240,0,12,Mod Envelope 2 Scale,,3363
+document_owner,mod_env3_scale,number,241,0,12,Mod Envelope 3 Scale,,3383
+document_owner,mod_env1_scale_amount,number,242,1,,Mod Envelope 1 Scale Amount,,3403
+document_owner,mod_env2_scale_amount,number,243,1,,Mod Envelope 2 Scale Amount,,3415
+document_owner,mod_env3_scale_amount,number,244,1,,Mod Envelope 3 Scale Amount,,3427
+document_owner,mod_env1_loop_start,number,245,0,4,Mod Envelope 1 Loop Start,,3439
+document_owner,mod_env1_loop_end,number,246,3,4,Mod Envelope 1 Loop End,,3452
+document_owner,mod_env2_loop_start,number,247,0,4,Mod Envelope 2 Loop Start,,3465
+document_owner,mod_env2_loop_end,number,248,3,4,Mod Envelope 2 Loop End,,3478
+document_owner,mod_env3_loop_start,number,249,0,4,Mod Envelope 3 Loop Start,,3491
+document_owner,mod_env3_loop_end,number,250,3,4,Mod Envelope 3 Loop End,,3504
+document_owner,mod_env1_draw_loop_start,number,251,0,101,Mod Envelope 1 Editor Loop Start,,3517
+document_owner,mod_env1_draw_loop_end,number,252,0,100,Mod Envelope 1 Editor Loop End,,3530
+document_owner,mod_env1_draw_sustain_stage,number,253,1,101,Mod Envelope 1 Editor Sustain Stage,,3543
+document_owner,mod_env2_draw_loop_start,number,254,0,101,Mod Envelope 2 Editor Loop Start,,3556
+document_owner,mod_env2_draw_loop_end,number,255,0,100,Mod Envelope 2 Editor Loop End,,3569
+document_owner,mod_env2_draw_sustain_stage,number,256,1,101,Mod Envelope 2 Editor Sustain Stage,,3582
+document_owner,mod_env3_draw_loop_start,number,257,0,101,Mod Envelope 3 Editor Loop Start,,3595
+document_owner,mod_env3_draw_loop_end,number,258,0,100,Mod Envelope 3 Editor Loop End,,3608
+document_owner,mod_env3_draw_sustain_stage,number,259,1,101,Mod Envelope 3 Editor Sustain Stage,,3621
+document_owner,mod_env1_level0,number,260,0,,Mod Envelope 1 Level 0,,3634
+document_owner,mod_env1_time1_sec,number,261,0.1,,Mod Envelope 1 Time 1 Sec,,3646
+document_owner,mod_env1_time1_div,number,262,11,24,Mod Envelope 1 Time 1 Div,,3662
+document_owner,mod_env1_curve1,number,263,0.5,,Mod Envelope 1 Curve 1,,3694
+document_owner,mod_env1_level1,number,264,1,,Mod Envelope 1 Level 1,,3706
+document_owner,mod_env1_time2_sec,number,265,0.501074903366021,,Mod Envelope 1 Time 2 Sec,,3718
+document_owner,mod_env1_time2_div,number,266,11,24,Mod Envelope 1 Time 2 Div,,3734
+document_owner,mod_env1_curve2,number,267,0.5,,Mod Envelope 1 Curve 2,,3766
+document_owner,mod_env1_level2,number,268,0.75,,Mod Envelope 1 Level 2,,3778
+document_owner,mod_env1_time3_sec,number,269,0.501074903366021,,Mod Envelope 1 Time 3 Sec,,3790
+document_owner,mod_env1_time3_div,number,270,11,24,Mod Envelope 1 Time 3 Div,,3806
+document_owner,mod_env1_curve3,number,271,0.5,,Mod Envelope 1 Curve 3,,3838
+document_owner,mod_env1_level3,number,272,0,,Mod Envelope 1 Level 3,,3850
+document_owner,mod_env1_time4_sec,number,273,0.501074903366021,,Mod Envelope 1 Time 4 Sec,,3862
+document_owner,mod_env1_curve4,number,274,0.5,,Mod Envelope 1 Curve 4,,3878
+document_owner,mod_env1_time4_div,number,275,11,24,Mod Envelope 1 Time 4 Div,,3890
+document_owner,mod_env1_level4,number,276,0,,Mod Envelope 1 Level 4,,3922
+document_owner,mod_env1_draw_points,string,277,"""000000007f0000007e0000007f000000000000007e000000""",,Mod Envelope 1 Editor Points,,3934
+document_owner,mod_env1_draw_time_sec,number,278,0.675,,Mod Envelope 1 Editor Time Sec,,3939
+document_owner,mod_env1_draw_time_div,number,279,15,24,Mod Envelope 1 Editor Time Div,,3955
+document_owner,mod_env2_level0,number,280,0,,Mod Envelope 2 Level 0,,3987
+document_owner,mod_env2_time1_sec,number,281,0.1,,Mod Envelope 2 Time 1 Sec,,3999
+document_owner,mod_env2_time1_div,number,282,11,24,Mod Envelope 2 Time 1 Div,,4015
+document_owner,mod_env2_curve1,number,283,0.5,,Mod Envelope 2 Curve 1,,4047
+document_owner,mod_env2_level1,number,284,1,,Mod Envelope 2 Level 1,,4059
+document_owner,mod_env2_time2_sec,number,285,0.501074903366021,,Mod Envelope 2 Time 2 Sec,,4071
+document_owner,mod_env2_time2_div,number,286,11,24,Mod Envelope 2 Time 2 Div,,4087
+document_owner,mod_env2_curve2,number,287,0.5,,Mod Envelope 2 Curve 2,,4119
+document_owner,mod_env2_level2,number,288,0.75,,Mod Envelope 2 Level 2,,4131
+document_owner,mod_env2_time3_sec,number,289,0.501074903366021,,Mod Envelope 2 Time 3 Sec,,4143
+document_owner,mod_env2_time3_div,number,290,11,24,Mod Envelope 2 Time 3 Div,,4159
+document_owner,mod_env2_curve3,number,291,0.5,,Mod Envelope 2 Curve 3,,4191
+document_owner,mod_env2_level3,number,292,0,,Mod Envelope 2 Level 3,,4203
+document_owner,mod_env2_time4_sec,number,293,0.501074903366021,,Mod Envelope 2 Time 4 Sec,,4215
+document_owner,mod_env2_time4_div,number,294,11,24,Mod Envelope 2 Time 4 Div,,4231
+document_owner,mod_env2_curve4,number,295,0.5,,Mod Envelope 2 Curve 4,,4263
+document_owner,mod_env2_level4,number,296,0,,Mod Envelope 2 Level 4,,4275
+document_owner,mod_env2_draw_points,string,297,"""000000007f0000007e0000007f000000000000007e000000""",,Mod Envelope 2 Editor Points,,4287
+document_owner,mod_env2_draw_time_sec,number,298,0.675,,Mod Envelope 2 Editor Time Sec,,4292
+document_owner,mod_env2_draw_time_div,number,299,15,24,Mod Envelope 2 Editor Time Div,,4308
+document_owner,mod_env3_level0,number,300,0,,Mod Envelope 3 Level 0,,4340
+document_owner,mod_env3_time1_sec,number,301,0.1,,Mod Envelope 3 Time 1 Sec,,4352
+document_owner,mod_env3_time1_div,number,302,11,24,Mod Envelope 3 Time 1 Div,,4368
+document_owner,mod_env3_curve1,number,303,0.5,,Mod Envelope 3 Curve 1,,4400
+document_owner,mod_env3_level1,number,304,1,,Mod Envelope 3 Level 1,,4412
+document_owner,mod_env3_time2_sec,number,305,0.501074903366021,,Mod Envelope 3 Time 2 Sec,,4424
+document_owner,mod_env3_time2_div,number,306,11,24,Mod Envelope 3 Time 2 Div,,4440
+document_owner,mod_env3_curve2,number,307,0.5,,Mod Envelope 3 Curve 2,,4472
+document_owner,mod_env3_level2,number,308,0.75,,Mod Envelope 3 Level 2,,4484
+document_owner,mod_env3_time3_sec,number,309,0.501074903366021,,Mod Envelope 3 Time 3 Sec,,4496
+document_owner,mod_env3_time3_div,number,310,11,24,Mod Envelope 3 Time 3 Div,,4512
+document_owner,mod_env3_curve3,number,311,0.5,,Mod Envelope 3 Curve 3,,4544
+document_owner,mod_env3_level3,number,312,0,,Mod Envelope 3 Level 3,,4556
+document_owner,mod_env3_time4_sec,number,313,0.501074903366021,,Mod Envelope 3 Time 4 Sec,,4568
+document_owner,mod_env3_time4_div,number,314,11,24,Mod Envelope 3 Time 4 Div,,4584
+document_owner,mod_env3_curve4,number,315,0.5,,Mod Envelope 3 Curve 4,,4616
+document_owner,mod_env3_level4,number,316,0,,Mod Envelope 3 Level 4,,4628
+document_owner,mod_env3_draw_points,string,317,"""000000007f0000007e0000007f000000000000007e000000""",,Mod Envelope 3 Editor Points,,4640
+document_owner,mod_env3_draw_time_sec,number,318,0.675,,Mod Envelope 3 Editor Time Sec,,4645
+document_owner,mod_env3_draw_time_div,number,319,15,24,Mod Envelope 3 Editor Time Div,,4661
+document_owner,amp_env_select,number,320,0,2,Amp Envelope Selection,,4693
+document_owner,amp_env_1_2_connect,boolean,321,false,2,Amp Envelope 1 to Amp 2,,4706
+document_owner,amp_env1_mode,number,322,2,8,Amp Envelope 1 Mode,,4717
+document_owner,amp_env2_mode,number,323,2,8,Amp Envelope 2 Mode,,4733
+document_owner,amp_env1_units,number,324,0,2,Amp Envelope 1 Units,,4749
+document_owner,amp_env2_units,number,325,0,2,Amp Envelope 2 Units,,4759
+document_owner,amp_env1_loop,number,326,0,27,Amp Envelope 1 Loop,,4769
+document_owner,amp_env2_loop,number,327,0,27,Amp Envelope 2 Loop,,4804
+document_owner,amp_env1_scale,number,328,0,12,Amp Envelope 1 Scale,,4839
+document_owner,amp_env2_scale,number,329,0,12,Amp Envelope 2 Scale,,4859
+document_owner,amp_env1_scale_amount,number,330,1,,Amp Envelope 1 Scale Amount,,4879
+document_owner,amp_env2_scale_amount,number,331,1,,Amp Envelope 2 Scale Amount,,4891
+document_owner,amp_env1_loop_start,number,332,0,4,Amp Envelope 1 Loop Start,,4903
+document_owner,amp_env1_loop_end,number,333,3,4,Amp Envelope 1 Loop End,,4916
+document_owner,amp_env2_loop_start,number,334,0,4,Amp Envelope 2 Loop Start,,4929
+document_owner,amp_env2_loop_end,number,335,3,4,Amp Envelope 2 Loop End,,4942
+document_owner,amp_env1_draw_loop_start,number,336,0,101,Amp Envelope 1 Editor Loop Start,,4955
+document_owner,amp_env1_draw_loop_end,number,337,0,100,Amp Envelope 1 Editor Loop End,,4968
+document_owner,amp_env1_draw_sustain_stage,number,338,1,101,Amp Envelope 1 Editor Sustain Stage,,4981
+document_owner,amp_env2_draw_loop_start,number,339,0,101,Amp Envelope 2 Editor Loop Start,,4994
+document_owner,amp_env2_draw_loop_end,number,340,0,100,Amp Envelope 2 Editor Loop End,,5007
+document_owner,amp_env2_draw_sustain_stage,number,341,1,101,Amp Envelope 2 Editor Sustain Stage,,5020
+document_owner,amp_env1_level0,number,342,0,,Amp Envelope 1 Level 0,,5033
+document_owner,amp_env1_time1_sec,number,343,0.1,,Amp Envelope 1 Time 1 Sec,,5045
+document_owner,amp_env1_time1_div,number,344,11,24,Amp Envelope 1 Time 1 Div,,5061
+document_owner,amp_env1_curve1,number,345,0.5,,Amp Envelope 1 Curve 1,,5093
+document_owner,amp_env1_level1,number,346,1,,Amp Envelope 1 Level 1,,5105
+document_owner,amp_env1_time2_sec,number,347,0.501074903366021,,Amp Envelope 1 Time 2 Sec,,5117
+document_owner,amp_env1_time2_div,number,348,11,24,Amp Envelope 1 Time 2 Div,,5133
+document_owner,amp_env1_curve2,number,349,0.5,,Amp Envelope 1 Curve 2,,5165
+document_owner,amp_env1_level2,number,350,0.75,,Amp Envelope 1 Level 2,,5177
+document_owner,amp_env1_time3_sec,number,351,0.501074903366021,,Amp Envelope 1 Time 3 Sec,,5189
+document_owner,amp_env1_time3_div,number,352,11,24,Amp Envelope 1 Time 3 Div,,5205
+document_owner,amp_env1_curve3,number,353,0.5,,Amp Envelope 1 Curve 3,,5237
+document_owner,amp_env1_level3,number,354,0,,Amp Envelope 1 Level 3,,5249
+document_owner,amp_env1_time4_sec,number,355,0.501074903366021,,Amp Envelope 1 Time 4 Sec,,5261
+document_owner,amp_env1_curve4,number,356,0.5,,Amp Envelope 1 Curve 4,,5277
+document_owner,amp_env1_time4_div,number,357,11,24,Amp Envelope 1 Time 4 Div,,5289
+document_owner,amp_env1_level4,number,358,0,,Amp Envelope 1 Level 4,,5321
+document_owner,amp_env1_draw_points,string,359,"""000000007f0000007e0000007f000000000000007e000000""",,Amp Envelope 1 Editor Points,,5333
+document_owner,amp_env1_draw_time_sec,number,360,0.675,,Amp Envelope 1 Editor Time Sec,,5338
+document_owner,amp_env1_draw_time_div,number,361,15,24,Amp Envelope 1 Editor Time Div,,5354
+document_owner,amp_env2_level0,number,362,0,,Amp Envelope 2 Level 0,,5386
+document_owner,amp_env2_time1_sec,number,363,0.1,,Amp Envelope 2 Time 1 Sec,,5398
+document_owner,amp_env2_time1_div,number,364,11,24,Amp Envelope 2 Time 1 Div,,5414
+document_owner,amp_env2_curve1,number,365,0.5,,Amp Envelope 2 Curve 1,,5446
+document_owner,amp_env2_level1,number,366,1,,Amp Envelope 2 Level 1,,5458
+document_owner,amp_env2_time2_sec,number,367,0.501074903366021,,Amp Envelope 2 Time 2 Sec,,5470
+document_owner,amp_env2_time2_div,number,368,11,24,Amp Envelope 2 Time 2 Div,,5486
+document_owner,amp_env2_curve2,number,369,0.5,,Amp Envelope 2 Curve 2,,5518
+document_owner,amp_env2_level2,number,370,0.75,,Amp Envelope 2 Level 2,,5530
+document_owner,amp_env2_time3_sec,number,371,0.501074903366021,,Amp Envelope 2 Time 3 Sec,,5542
+document_owner,amp_env2_time3_div,number,372,11,24,Amp Envelope 2 Time 3 Div,,5558
+document_owner,amp_env2_curve3,number,373,0.5,,Amp Envelope 2 Curve 3,,5590
+document_owner,amp_env2_level3,number,374,0,,Amp Envelope 2 Level 3,,5602
+document_owner,amp_env2_time4_sec,number,375,0.50107490336602101074903366021,,Amp Envelope 2 Time 4 Sec,,5614
+document_owner,amp_env2_time4_div,number,376,11,24,Amp Envelope 2 Time 4 Div,,5630
+document_owner,amp_env2_curve4,number,377,0.5,,Amp Envelope 2 Curve 4,,5662
+document_owner,amp_env2_level4,number,378,0,,Amp Envelope 2 Level 4,,5674
+document_owner,amp_env2_draw_points,string,379,"""000000007f0000007e0000007f000000000000007e000000""",,Amp Envelope 2 Editor Points,,5686
+document_owner,amp_env2_draw_time_sec,number,380,0.675,,Amp Envelope 2 Editor Time Sec,,5691
+document_owner,amp_env2_draw_time_div,number,381,15,24,Amp Envelope 2 Editor Time Div,,5707
+document_owner,double_click_snapshot,number,382,0,,Double Click Snapshot,,5739
+document_owner,effects_select,number,383,0,6,Effects Selection,,5751
+document_owner,fx_comp_input_gain,number,384,0.5,,Compressor Input Gain,,5764
+document_owner,fx_eq_low_freq,number,385,0.5,,EQ Low Shelf Frequency,,5776
+document_owner,fx_dist_mode_1,number,386,0,7,Distortion 1 Mode,,5792
+document_owner,fx_phaser_num_stages,number,387,5,7,Phaser Number of Stages,,5807
+document_owner,fx_delay_mode,number,388,5,16,Delay Mode,,5821
+document_owner,fx_reverb_low_time,number,389,0.597494,,Reverb Low Time,,5845
+document_owner,fx_comp_threshold,number,390,0.7,,Compressor Threshold,,5861
+document_owner,fx_eq_mid_freq,number,391,0.5,,EQ Midrange Frequency,,5873
+document_owner,fx_dist_amount_1,number,392,0.25,,Distortion 1 Amount,,5889
+document_owner,fx_phaser_rate,number,393,7,22,Phaser Modulation Rate,,5901
+document_owner,fx_delay_left_time,number,394,7,18,Delay Left Time,,5931
+document_owner,fx_reverb_mid_time,number,395,0.5,,Reverb Mid Time,,5957
+document_owner,fx_comp_knee,number,396,0.00361111111111111,,Compressor Knee,,5973
+document_owner,fx_eq_high_freq,number,397,0.5,,EQ High Shelf Frequency,,5986
+document_owner,fx_dist_tone_1,number,398,0.5,,Distortion 1 Tone,,6002
+document_owner,fx_phaser_freq,number,399,0.5,,Phaser Frequency,,6014
+document_owner,fx_delay_right_time,number,400,7,18,Delay Right Time,,6030
+document_owner,fx_reverb_crossover,number,401,0.880939,,Reverb Low-Mid Crossover,,6056
+document_owner,fx_comp_ratio,number,402,0.21,,Compressor Ratio,,6072
+document_owner,fx_eq_mid_q,number,403,0.444444444444444,,EQ Midrange Q,,6089
+document_owner,fx_dist_balance,number,404,0,,Distortion 1-2 Mix,,6101
+document_owner,fx_phaser_feedback,number,405,0.510204081632653,,Phaser Feedback,,6113
+document_owner,fx_delay_feedback,number,406,0.410526315789474,,Delay Feedback,,6125
+document_owner,fx_reverb_damping,number,407,0.5162,,Reverb Damping,,6137
+document_owner,fx_comp_attack,number,408,0.343434343434343,,Compressor Attack,,6153
+document_owner,fx_eq_low_gain,number,409,0.5,,EQ Low Shelf Gain,,6165
+document_owner,fx_dist_mode_2,number,410,0,7,Distortion 2 Mode,,6177
+document_owner,fx_phaser_shape,number,411,2,6,Phaser Modulation Shape,,6192
+document_owner,fx_delay_tone,number,412,0.5,,Delay Tone,,6206
+document_owner,fx_reverb_delay,number,413,0.08,,Reverb Input Delay,,6218
+document_owner,fx_comp_release,number,414,0.314545454545455,,Compressor Release,,6230
+document_owner,fx_eq_mid_gain,number,415,0.5,,EQ Midrange Gain,,6242
+document_owner,fx_dist_amount_2,number,416,0.25,,Distortion 2 Amount,,6254
+document_owner,fx_phaser_offset,number,417,1,4,Phaser Modulation Stereo Offset,,6266
+document_owner,fx_delay_mod_amt,number,418,0.2,,Delay Modulation Amount,,6278
+document_owner,fx_reverb_mod_amt,number,419,0.38,,Reverb Modulation Amount,,6290
+document_owner,fx_comp_output_gain,number,420,0.5,,Compressor Output Gain,,6302
+document_owner,fx_eq_high_gain,number,421,0.5,,EQ High Shelf Gain,,6314
+document_owner,fx_dist_tone_2,number,422,0.5,,Distortion 2 Tone,,6326
+document_owner,fx_phaser_spread,number,423,1,,Phaser Stereo Spread,,6338
+document_owner,fx_delay_mod_rate,number,424,0.215682,,Delay Modulation Rate,,6350
+document_owner,fx_reverb_mod_rate,number,425,0.440598,,Reverb Modulation Rate,,6366
+document_owner,fx_comp_mix,number,426,1,,Compressor Mix,,6382
+document_owner,fx_eq_mix,number,427,1,,EQ Mix,,6394
+document_owner,fx_dist_mix,number,428,1,,Distortion Mix,,6406
+document_owner,fx_phaser_mix,number,429,0.5,,Phaser Mix,,6418
+document_owner,fx_delay_mix,number,430,0.25,,Delay Mix,,6430
+document_owner,fx_reverb_mix,number,431,0.25,,Reverb Mix,,6442
+document_owner,fx_comp_enable,number,432,0,2,Compressor Enable,,6454
+document_owner,fx_eq_enable,number,433,0,2,EQ Enable,,6464
+document_owner,fx_dist_enable,number,434,0,2,Distortion Enable,,6474
+document_owner,fx_phaser_enable,number,435,0,2,Phaser Enable,,6484
+document_owner,fx_delay_enable,number,436,0,2,Delay Enable,,6494
+document_owner,fx_reverb_enable,number,437,0,2,Reverb Enable,,6504
+document_owner,fx_comp_slot,number,438,0,6,Compressor Slot,,6514
+document_owner,fx_eq_slot,number,439,1,6,EQ Slot,,6527
+document_owner,fx_dist_slot,number,440,2,6,Distortion Slot,,6540
+document_owner,fx_phaser_slot,number,441,3,6,Phaser Slot,,6553
+document_owner,fx_delay_slot,number,442,4,6,Delay Slot,,6566
+document_owner,fx_reverb_slot,number,443,5,6,Reverb Slot,,6579
+document_owner,row1_unipolar,boolean,444,false,2,Row 1 Unipolar,,6592
+document_owner,row2_unipolar,boolean,445,false,2,Row 2 Unipolar,,6603
+document_owner,row3_unipolar,boolean,446,false,2,Row 3 Unipolar,,6614
+document_owner,row4_unipolar,boolean,447,false,2,Row 4 Unipolar,,6625
+document_owner,row5_unipolar,boolean,448,false,2,Row 5 Unipolar,,6636
+document_owner,row6_unipolar,boolean,449,false,2,Row 6 Unipolar,,6647
+document_owner,row1_source_select,number,450,0,56,Row 1 Source Selection,,6658
+document_owner,row2_source_select,number,451,0,56,Row 2 Source Selection,,6722
+document_owner,row3_source_select,number,452,0,56,Row 3 Source Selection,,6786
+document_owner,row4_source_select,number,453,0,56,Row 4 Source Selection,,6850
+document_owner,row5_source_select,number,454,0,56,Row 5 Source Selection,,6914
+document_owner,row6_source_select,number,455,0,56,Row 6 Source Selection,,6978
+document_owner,row1_destination1_amount,number,456,0.5,,Row 1 Destination 1 Amount,,7042
+document_owner,row2_destination1_amount,number,457,0.5,,Row 2 Destination 1 Amount,,7054
+document_owner,row3_destination1_amount,number,458,0.5,,Row 3 Destination 1 Amount,,7066
+document_owner,row4_destination1_amount,number,459,0.5,,Row 4 Destination 1 Amount,,7078
+document_owner,row5_destination1_amount,number,460,0.5,,Row 5 Destination 1 Amount,,7090
+document_owner,row6_destination1_amount,number,461,0.5,,Row 6 Destination 1 Amount,,7102
+document_owner,row1_destination1_select,number,462,0,148,Row 1 Destination 1 Selection,,7114
+document_owner,row2_destination1_select,number,463,0,148,Row 2 Destination 1 Selection,,7270
+document_owner,row3_destination1_select,number,464,0,148,Row 3 Destination 1 Selection,,7283
+document_owner,row4_destination1_select,number,465,0,148,Row 4 Destination 1 Selection,,7296
+document_owner,row5_destination1_select,number,466,0,148,Row 5 Destination 1 Selection,,7309
+document_owner,row6_destination1_select,number,467,0,148,Row 6 Destination 1 Selection,,7322
+document_owner,drag_select_row,number,468,0,7,Drag Selection Row,,7335
+document_owner,drag_select_dest,number,469,0,4,Drag Selection Destination,,7348
+document_owner,row1_destination2_amount,number,470,0.5,,Row 1 Destination 2 Amount,,7361
+document_owner,row2_destination2_amount,number,471,0.5,,Row 2 Destination 2 Amount,,7373
+document_owner,row3_destination2_amount,number,472,0.5,,Row 3 Destination 2 Amount,,7385
+document_owner,row4_destination2_amount,number,473,0.5,,Row 4 Destination 2 Amount,,7397
+document_owner,row5_destination2_amount,number,474,0.5,,Row 5 Destination 2 Amount,,7409
+document_owner,row6_destination2_amount,number,475,0.5,,Row 6 Destination 2 Amount,,7421
+document_owner,row1_destination2_select,number,476,0,148,Row 1 Destination 2 Selection,,7433
+document_owner,row2_destination2_select,number,477,0,148,Row 2 Destination 2 Selection,,7446
+document_owner,row3_destination2_select,number,478,0,148,Row 3 Destination 2 Selection,,7459
+document_owner,row4_destination2_select,number,479,0,148,Row 4 Destination 2 Selection,,7472
+document_owner,row5_destination2_select,number,480,0,148,Row 5 Destination 2 Selection,,7485
+document_owner,row6_destination2_select,number,481,0,148,Row 6 Destination 2 Selection,,7498
+document_owner,row1_destination3_amount,number,482,0.5,,Row 1 Destination 3 Amount,,7511
+document_owner,row2_destination3_amount,number,483,0.5,,Row 2 Destination 3 Amount,,7523
+document_owner,row3_destination3_amount,number,484,0.5,,Row 3 Destination 3 Amount,,7535
+document_owner,row4_destination3_amount,number,485,0.5,,Row 4 Destination 3 Amount,,7547
+document_owner,row5_destination3_amount,number,486,0.5,,Row 5 Destination 3 Amount,,7559
+document_owner,row6_destination3_amount,number,487,0.5,,Row 6 Destination 3 Amount,,7571
+document_owner,row1_destination3_select,number,488,0,148,Row 1 Destination 3 Selection,,7583
+document_owner,row2_destination3_select,number,489,0,148,Row 2 Destination 3 Selection,,7596
+document_owner,row3_destination3_select,number,490,0,148,Row 3 Destination 3 Selection,,7609
+document_owner,row4_destination3_select,number,491,0,148,Row 4 Destination 3 Selection,,7622
+document_owner,row5_destination3_select,number,492,0,148,Row 5 Destination 3 Selection,,7635
+document_owner,row6_destination3_select,number,493,0,148,Row 6 Destination 3 Selection,,7648
+document_owner,oversampling,number,494,0,2,Oversampling,,7661
+document_owner,version,number,495,1,2,Version,,7671
+document_owner,table_size,number,496,1,3,Wavetable CPU Usage,,7681
+document_owner,filter_oversampling,number,497,1,3,Filter CPU Usage,,7692
+document_owner,distortion_oversampling,number,498,1,3,Distortion CPU Usage,,7703
+rtc_owner,instance,native_object,499,"{""Instance""",,,,7718
+rtc_owner,osc1_sample,sample,500,,,,,7722
+rtc_owner,osc1_native_object,native_object,501,,,,,7725
+rtc_owner,osc2_sample,sample,502,,,,,7728
+rtc_owner,osc2_native_object,native_object,503,,,,,7731
+rtc_owner,osc3_sample,sample,504,,,,,7734
+rtc_owner,osc3_native_object,native_object,505,,,,,7737
+rtc_owner,osc4_sample,sample,506,,,,,7740
+rtc_owner,osc4_native_object,native_object,507,,,,,7743
+rtc_owner,lfo_sample,sample,508,,,,,7746
+rtc_owner,lfo_native_object,native_object,509,,,,,7749
+rtc_owner,user_sample_native_object_osc1,native_object,510,,,,,7752
+rtc_owner,user_sample_native_object_osc2,native_object,511,,,,,7755
+rtc_owner,user_sample_native_object_osc3,native_object,512,,,,,7758
+rtc_owner,user_sample_native_object_osc4,native_object,513,,,,,7761
+rtc_owner,mod_env12_native_object_morph_off,native_object,514,,,,,7764
+rtc_owner,mod_env12_native_object_morph_fade,native_object,515,,,,,7767
+rtc_owner,mod_env12_native_object_morph_spec,native_object,516,,,,,7770
+rtc_owner,mod_env23_native_object_morph_off,native_object,517,,,,,7773
+rtc_owner,mod_env23_native_object_morph_fade,native_object,518,,,,,7776
+rtc_owner,mod_env23_native_object_morph_spec,native_object,519,,,,,7779
+rtc_owner,mod_env123_native_object_morph_off,native_object,520,,,,,7782
+rtc_owner,mod_env123_native_object_morph_fade,native_object,521,,,,,7785
+rtc_owner,mod_env123_native_object_morph_spec,native_object,522,,,,,7788
+rtc_owner,amp_env12_native_object_morph_off,native_object,523,,,,,7791
+rtc_owner,amp_env12_native_object_morph_fade,native_object,524,,,,,7794
+rtc_owner,amp_env12_native_object_morph_spec,native_object,525,,,,,7797
+rt_owner,note_on,number,526,0,,Note On LED,,7804
+rt_owner,waveform_1,number,527,0,,Waveform 1,,7816
+rt_owner,waveform_2,number,528,0,,Waveform 2,,7828
+rt_owner,waveform_3,number,529,0,,Waveform 3,,7840
+rt_owner,waveform_4,number,530,0,,Waveform 4,,7852
+rt_owner,waveform_5,number,531,0,,Waveform 5,,7864
+rt_owner,waveform_6,number,532,0,,Waveform 6,,7876
+rt_owner,waveform_7,number,533,0,,Waveform 7,,7888
+rt_owner,waveform_8,number,534,0,,Waveform 8,,7900
+rt_owner,waveform_9,number,535,0,,Waveform 9,,7912
+rt_owner,waveform_10,number,536,0,,Waveform 10,,7924
+rt_owner,waveform_11,number,537,0,,Waveform 11,,7936
+rt_owner,waveform_12,number,538,0,,Waveform 12,,7948
+rt_owner,waveform_13,number,539,0,,Waveform 13,,7960
+rt_owner,waveform_14,number,540,0,,Waveform 14,,7972
+rt_owner,waveform_15,number,541,0,,Waveform 15,,7984
+rt_owner,waveform_16,number,542,0,,Waveform 16,,7996
+rt_owner,waveform_17,number,543,0,,Waveform 17,,8008
+rt_owner,waveform_18,number,544,0,,Waveform 18,,8020
+rt_owner,waveform_19,number,545,0,,Waveform 19,,8032
+rt_owner,waveform_20,number,546,0,,Waveform 20,,8044
+rt_owner,waveform_21,number,547,0,,Waveform 21,,8056
+rt_owner,waveform_22,number,548,0,,Waveform 22,,8068
+rt_owner,waveform_23,number,549,0,,Waveform 23,,8080
+rt_owner,waveform_24,number,550,0,,Waveform 24,,8092
+rt_owner,waveform_25,number,551,0,,Waveform 25,,8104
+rt_owner,waveform_26,number,552,0,,Waveform 26,,8116
+rt_owner,waveform_27,number,553,0,,Waveform 27,,8128
+rt_owner,waveform_28,number,554,0,,Waveform 28,,8140
+rt_owner,waveform_29,number,555,0,,Waveform 29,,8152
+rt_owner,waveform_30,number,556,0,,Waveform 30,,8164
+rt_owner,waveform_31,number,557,0,,Waveform 31,,8176
+rt_owner,waveform_32,number,558,0,,Waveform 32,,8188
+rt_owner,waveform_33,number,559,0,,Waveform 33,,8200
+rt_owner,waveform_34,number,560,0,,Waveform 34,,8212
+rt_owner,waveform_35,number,561,0,,Waveform 35,,8224
+rt_owner,waveform_36,number,562,0,,Waveform 36,,8236
+rt_owner,waveform_37,number,563,0,,Waveform 37,,8248
+rt_owner,waveform_38,number,564,0,,Waveform 38,,8260
+rt_owner,waveform_39,number,565,0,,Waveform 39,,8272
+rt_owner,waveform_40,number,566,0,,Waveform 40,,8284
+rt_owner,waveform_41,number,567,0,,Waveform 41,,8296
+rt_owner,waveform_42,number,568,0,,Waveform 42,,8308
+rt_owner,waveform_43,number,569,0,,Waveform 43,,8320
+rt_owner,waveform_44,number,570,0,,Waveform 44,,8332
+rt_owner,waveform_45,number,571,0,,Waveform 45,,8344
+rt_owner,waveform_46,number,572,0,,Waveform 46,,8356
+rt_owner,waveform_47,number,573,0,,Waveform 47,,8368
+rt_owner,waveform_48,number,574,0,,Waveform 48,,8380
+rt_owner,waveform_49,number,575,0,,Waveform 49,,8392
+rt_owner,waveform_50,number,576,0,,Waveform 50,,8404
+rt_owner,waveform_51,number,577,0,,Waveform 51,,8416
+rt_owner,waveform_52,number,578,0,,Waveform 52,,8428
+rt_owner,waveform_53,number,579,0,,Waveform 53,,8440
+rt_owner,waveform_54,number,580,0,,Waveform 54,,8452
+rt_owner,waveform_55,number,581,0,,Waveform 55,,8464
+rt_owner,waveform_56,number,582,0,,Waveform 56,,8476
+rt_owner,note_seq_cur_step,number,583,16,17,Note Sequencer Current Step,,8488
+rt_owner,cc_seq_cur_step,number,584,16,17,CC Sequencer Current Step,,8501
+rt_owner,lfo_waveform_1,number,585,0,,Waveform 1,,8514
+rt_owner,lfo_waveform_2,number,586,0,,Waveform 2,,8526
+rt_owner,lfo_waveform_3,number,587,0,,Waveform 3,,8538
+rt_owner,lfo_waveform_4,number,588,0,,Waveform 4,,8550
+rt_owner,lfo_waveform_5,number,589,0,,Waveform 5,,8562
+rt_owner,lfo_waveform_6,number,590,0,,Waveform 6,,8574
+rt_owner,lfo_waveform_7,number,591,0,,Waveform 7,,8586
+rt_owner,lfo_waveform_8,number,592,0,,Waveform 8,,8598
+rt_owner,lfo_waveform_9,number,593,0,,Waveform 9,,8610
+rt_owner,lfo_waveform_10,number,594,0,,Waveform 10,,8622
+rt_owner,lfo_waveform_11,number,595,0,,Waveform 11,,8634
+rt_owner,lfo_waveform_12,number,596,0,,Waveform 12,,8646
+rt_owner,lfo_waveform_13,number,597,0,,Waveform 13,,8658
+rt_owner,lfo_waveform_14,number,598,0,,Waveform 14,,8670
+rt_owner,lfo_waveform_15,number,599,0,,Waveform 15,,8682
+rt_owner,lfo_waveform_16,number,600,0,,Waveform 16,,8694
+rt_owner,lfo_waveform_17,number,601,0,,Waveform 17,,8706
+rt_owner,lfo_waveform_18,number,602,0,,Waveform 18,,8718
+rt_owner,lfo_waveform_19,number,603,0,,Waveform 19,,8730
+rt_owner,lfo_waveform_20,number,604,0,,Waveform 20,,8742
+rt_owner,lfo_waveform_21,number,605,0,,Waveform 21,,8754
+rt_owner,lfo_waveform_22,number,606,0,,Waveform 22,,8766
+rt_owner,lfo_waveform_23,number,607,0,,Waveform 23,,8778
+rt_owner,lfo_waveform_24,number,608,0,,Waveform 24,,8790
+rt_owner,lfo_waveform_25,number,609,0,,Waveform 25,,8802
+rt_owner,lfo_waveform_26,number,610,0,,Waveform 26,,8814
+rt_owner,lfo_waveform_27,number,611,0,,Waveform 27,,8826
+rt_owner,lfo_waveform_28,number,612,0,,Waveform 28,,8838
+rt_owner,lfo_waveform_29,number,613,0,,Waveform 29,,8850
+rt_owner,lfo_waveform_30,number,614,0,,Waveform 30,,8862
+rt_owner,lfo_waveform_31,number,615,0,,Waveform 31,,8874
+rt_owner,lfo_waveform_32,number,616,0,,Waveform 32,,8886
+rt_owner,lfo_waveform_33,number,617,0,,Waveform 33,,8898
+rt_owner,lfo_waveform_34,number,618,0,,Waveform 34,,8910
+rt_owner,lfo_waveform_35,number,619,0,,Waveform 35,,8922
+rt_owner,lfo_waveform_36,number,620,0,,Waveform 36,,8934
+rt_owner,lfo_waveform_37,number,621,0,,Waveform 37,,8946
+rt_owner,lfo_waveform_38,number,622,0,,Waveform 38,,8958
+rt_owner,lfo_waveform_39,number,623,0,,Waveform 39,,8970
+rt_owner,lfo_waveform_40,number,624,0,,Waveform 40,,8982
+rt_owner,lfo_waveform_41,number,625,0,,Waveform 41,,8994
+rt_owner,lfo_waveform_42,number,626,0,,Waveform 42,,9006
+rt_owner,lfo_waveform_43,number,627,0,,Waveform 43,,9018
+rt_owner,lfo_waveform_44,number,628,0,,Waveform 44,,9030
+rt_owner,lfo_waveform_45,number,629,0,,Waveform 45,,9042
+rt_owner,lfo_waveform_46,number,630,0,,Waveform 46,,9054
+rt_owner,lfo_waveform_47,number,631,0,,Waveform 47,,9066
+rt_owner,lfo_waveform_48,number,632,0,,Waveform 48,,9078
+rt_owner,lfo_waveform_49,number,633,0,,Waveform 49,,9090
+rt_owner,lfo_waveform_50,number,634,0,,Waveform 50,,9102
+rt_owner,lfo_waveform_51,number,635,0,,Waveform 51,,9114
+rt_owner,lfo_waveform_52,number,636,0,,Waveform 52,,9126
+rt_owner,lfo_waveform_53,number,637,0,,Waveform 53,,9138
+rt_owner,lfo_waveform_54,number,638,0,,Waveform 54,,9150
+rt_owner,lfo_waveform_55,number,639,0,,Waveform 55,,9162
+rt_owner,lfo_waveform_56,number,640,0,,Waveform 56,,9174
+rt_owner,double_click_timer,number,641,0.01,,Double Click Timer,,9186
