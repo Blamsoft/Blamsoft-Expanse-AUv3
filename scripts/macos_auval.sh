@@ -64,7 +64,9 @@ if [ "$status" -ne 0 ]; then
     echo "---- auval -a (Expanse / Blam) ----"
     auval -a 2>/dev/null | grep -i -e expanse -e Blam -e xpns || true
     echo "---- pluginkit ----"
-    pluginkit -m -A 2>/dev/null | grep -i -e expanse -e blamsoft || true
+    pluginkit -m -A -v 2>/dev/null | grep -i -e expanse -e blamsoft || true
+    echo "---- extension signature ----"
+    codesign -d --entitlements :- "$EXT" || true
     exit "$status"
 fi
 echo "auval passed"

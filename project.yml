@@ -77,6 +77,7 @@ targets:
     sources:
       - path: ExpanseAU
       - path: ExpanseCore
+      - ExpanseMac/ExpanseAUFactory.m
       - ExpanseMac/ExtensionInfo.plist
     settings:
       base:

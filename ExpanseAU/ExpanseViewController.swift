@@ -9,6 +9,7 @@ import AppKit
 public typealias ExpansePlatformViewController = AUViewController
 #endif
 
+@objc(ExpanseViewController)
 public class ExpanseViewController: AUViewController, AUAudioUnitFactory {
     var audioUnit: ExpanseAudioUnit?
 

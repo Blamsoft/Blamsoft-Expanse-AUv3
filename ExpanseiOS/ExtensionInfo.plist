@@ -28,7 +28,7 @@
 					<key>description</key>
 					<string>Expanse</string>
 					<key>factoryFunction</key>
-					<string>ExpanseViewController</string>
+					<string>ExpanseiOSExtension.ExpanseViewController</string>
 					<key>manufacturer</key>
 					<string>Blam</string>
 					<key>name</key>
@@ -51,7 +51,7 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.AudioUnit-UI</string>
 		<key>NSExtensionPrincipalClass</key>
-		<string>ExpanseViewController</string>
+		<string>ExpanseiOSExtension.ExpanseViewController</string>
 	</dict>
 </dict>
 </plist>
