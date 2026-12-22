@@ -261,6 +261,12 @@ const char *ExpanseReadString(const data_t &data, const char *identifier);
 
 
 def extract_derived():
+    if not MAIN.exists():
+        derived = ROOT / "ExpanseCore" / "Engine" / "ExpanseDerived.cpp"
+        if derived.exists():
+            print("skipping derived extract; reference main.cpp is not present")
+            return
+        raise SystemExit("reference main.cpp is required to generate ExpanseDerived.cpp")
     text = MAIN.read_text().splitlines()
     # 1-based lines 10334-10776 and 11171-11249
     block = text[10333:10776] + ["    // FX with_mod"] + text[11170:11249]
