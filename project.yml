@@ -1,0 +1,90 @@
+name: Expanse
+options:
+  bundleIdPrefix: com.blamsoft
+  deploymentTarget:
+    iOS: "15.0"
+    macOS: "12.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CLANG_CXX_LANGUAGE_STANDARD: "c++17"
+    CLANG_CXX_LIBRARY: "libc++"
+    DEVELOPMENT_TEAM: "572SWLVR4Z"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    HEADER_SEARCH_PATHS:
+      - $(SRCROOT)/ExpanseCore/Host
+      - $(SRCROOT)/ExpanseCore/DSP
+      - $(SRCROOT)/ExpanseCore/DSP/Oversampler
+      - $(SRCROOT)/ExpanseCore/DSP/PolyCV
+      - $(SRCROOT)/ExpanseCore/Params
+      - $(SRCROOT)/ExpanseCore/Engine
+      - $(SRCROOT)/ExpanseCore/Wavetables
+      - $(SRCROOT)/ExpanseCore/Presets
+      - $(SRCROOT)/ExpanseAU
+targets:
+  ExpanseiOS:
+    type: application
+    platform: iOS
+    sources:
+      - ExpanseiOS/ExpanseApp.swift
+      - ExpanseiOS/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.blamsoft.Expanse
+        INFOPLIST_FILE: ExpanseiOS/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - target: ExpanseiOSExtension
+        embed: true
+  ExpanseiOSExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ExpanseAU
+      - path: ExpanseCore
+      - ExpanseiOS/ExtensionInfo.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.blamsoft.Expanse.AppExtension
+        INFOPLIST_FILE: ExpanseiOS/ExtensionInfo.plist
+        PRODUCT_MODULE_NAME: ExpanseiOSExtension
+        SWIFT_OBJC_BRIDGING_HEADER: ExpanseAU/ExpanseAU-Bridging-Header.h
+        GENERATE_INFOPLIST_FILE: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+  ExpanseMac:
+    type: application
+    platform: macOS
+    sources:
+      - ExpanseMac/ExpanseMacApp.swift
+      - ExpanseMac/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.blamsoft.ExpanseMac
+        INFOPLIST_FILE: ExpanseMac/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ExpanseMac/ExpanseMac.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        COMBINE_HIDPI_IMAGES: YES
+    dependencies:
+      - target: ExpanseMacExtension
+        embed: true
+  ExpanseMacExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: ExpanseAU
+      - path: ExpanseCore
+      - ExpanseMac/ExtensionInfo.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.blamsoft.ExpanseMac.AppExtension
+        INFOPLIST_FILE: ExpanseMac/ExtensionInfo.plist
+        PRODUCT_MODULE_NAME: ExpanseMacExtension
+        SWIFT_OBJC_BRIDGING_HEADER: ExpanseAU/ExpanseAU-Bridging-Header.h
+        CODE_SIGN_ENTITLEMENTS: ExpanseMac/ExpanseMacExtension.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"

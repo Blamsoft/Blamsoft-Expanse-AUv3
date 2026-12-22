@@ -6,9 +6,11 @@ Expanse is Blamsoft's wavetable synthesizer for Reason (source: [Blamsoft/Blamso
 
 - **One shared C++ DSP and preset core** (`ExpanseCore/`), with no Reason SDK dependency.
 - **Separate iOS and macOS app + AUv3 extension targets** that share the core but have their own UI: a touch-first tabbed UI on iOS/iPadOS, and a resizable desktop UI on macOS.
-- Audio Unit component: type `aumu` (instrument).
+- Audio Unit component: type `aumu`, subtype `xpns`, manufacturer `Blam`.
+- Host-free tests: `bash tests/run_core_tests.sh`.
+- Xcode project: `xcodegen generate` from `project.yml`.
 
-> Status: planning stage. This repository currently holds the architecture and porting specification. No app has been built yet.
+> Status: Milestone 1. The shared C++ core, host-free tests, and iOS/macOS AUv3 scaffolds are in place. Factory wavetables and `.repatch` presets are not committed yet.
 
 ## Documents
 

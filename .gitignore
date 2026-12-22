@@ -1,5 +1,8 @@
 build/
 DerivedData/
+Expanse.xcodeproj/
+*.wav
+!docs/**
 __pycache__/
 xcuserdata/
 *.ipa
