@@ -1,4 +1,4 @@
-name: macOS AUv3
+name: Apple AUv3
 
 on:
   pull_request:
@@ -7,9 +7,32 @@ on:
     branches: [main]
 
 jobs:
+  build-ios:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build iOS scheme for simulator
+        run: |
+          xcodebuild \
+            -project Expanse.xcodeproj \
+            -scheme ExpanseiOS \
+            -configuration Debug \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build/ios \
+            build \
+            CODE_SIGNING_ALLOWED=NO
+
   build-auval:
-    # macos-14 is not a supported hosted label here. Stay on macos-15, which
-    # previously completed auval, and keep a long execution window.
+    # Run after the iOS build so the two Apple jobs do not compete for the
+    # same hosted macOS runner while capacity is tight.
+    needs: build-ios
     runs-on: macos-15
     timeout-minutes: 90
     steps:
