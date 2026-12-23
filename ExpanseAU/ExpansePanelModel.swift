@@ -13,8 +13,7 @@ final class ExpansePanelModel: ObservableObject {
     }
 
     func parameter(_ identifier: String) -> AUParameter? {
-        audioUnit?.parameterTree?.parameter(withID: identifier, scope: 0, element: 0)
-            ?? audioUnit?.parameterTree?.allParameters.first(where: { $0.identifier == identifier })
+        audioUnit?.parameterTree?.allParameters.first(where: { $0.identifier == identifier })
     }
 
     func value(_ identifier: String) -> Float {
