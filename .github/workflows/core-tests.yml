@@ -1,0 +1,16 @@
+name: Core tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  dsp-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install compilers
+        run: sudo apt-get update && sudo apt-get install -y clang g++ python3 libclang-rt-18-dev || sudo apt-get install -y clang g++ python3
+      - name: Run host-free Expanse core tests
+        run: bash tests/run_core_tests.sh

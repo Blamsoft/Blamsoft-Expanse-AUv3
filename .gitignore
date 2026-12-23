@@ -1,5 +1,7 @@
 build/
 DerivedData/
+Expanse.xcodeproj/
+!docs/**
 __pycache__/
 xcuserdata/
 *.ipa
