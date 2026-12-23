@@ -424,6 +424,59 @@ static void test_wav_and_json_bank() {
     expect(engine.copyOscillatorFrame(0, frame, 2048) == 2048, "oscillator frame available for display");
 }
 
+static void test_factory_resources() {
+    WavetableBank bank;
+    int wavErrors = 0;
+    for (int i = 0; i < bank.factoryFileCount(); i++) {
+        std::string path = std::string("Resources/Wavetables/") + bank.factoryFileName(i);
+        WavetablePcm pcm;
+        pcm.name = bank.factoryFileName(i);
+        if (!bank.loadWavFile(path.c_str(), pcm) || pcm.frameSize != 2048 || pcm.frameCount <= 0) {
+            wavErrors++;
+            std::fprintf(stderr, "wavetable failed: %s\n", path.c_str());
+        }
+    }
+    WavetablePcm lfo;
+    if (!bank.loadWavFile("Resources/Wavetables/LFO Shapes.wav", lfo) || !lfo.hasSerumChunk || lfo.frameSize != 2048) {
+        wavErrors++;
+        std::fprintf(stderr, "wavetable failed: Resources/Wavetables/LFO Shapes.wav\n");
+    }
+    expect(wavErrors == 0, "all 68 factory wavetables load");
+    expect(bank.loadDirectory("Resources/Wavetables"), "factory wavetable directory loads");
+    expect(bank.loadedFactoryFileCount() == 68, "68 factory wavetable files loaded");
+    expect(bank.usingFactoryTables(), "factory wavetables replace procedural fallback");
+
+    PresetBank presets;
+    expect(presets.loadDirectory("Resources/Presets"), "factory preset directory loads");
+    expect(presets.loadedPayloadCount() == 815, "all 815 factory JSON presets load");
+    int presetErrors = 0;
+    for (int i = 0; i < presets.count(); i++) {
+        if (!presets.payload(i)) {
+            presetErrors++;
+            std::fprintf(stderr, "preset payload missing: %d %s\n", i, presets.preset(i).displayName.c_str());
+        }
+    }
+    expect(presetErrors == 0, "every catalog preset has a loaded JSON payload");
+
+    ExpanseEngine engine;
+    engine.prepare(44100.0, 4096);
+    expect(engine.loadResources("Resources/Wavetables", "Resources/Presets"), "engine loads bundled factory resources");
+    expect(engine.loadedPresetPayloadCount() == 815, "engine loaded 815 preset payloads");
+    expect(engine.factoryWavetablesLoaded(), "engine loaded factory wavetables");
+    // Acid Bass stores filter cutoff at 0, so it is a poor loudness check.
+    // Amped -AZ is a factory bass preset whose converted volume is 0.672.
+    expect(engine.loadPreset(3), "load Amped -AZ");
+    expect(std::strcmp(engine.factoryPresetName(3), "Bass: Amped -AZ") == 0, "preset 3 is Amped -AZ");
+    expect(std::fabs(engine.parameter("volume") - 0.6719f) < 1.0e-4f, "Amped volume applied");
+    expect(std::fabs(engine.parameter("osc1_wavetable_select") - 0.0f) < 1.0e-4f, "Amped wavetable select applied");
+    engine.noteOn(0, 48, 110);
+    std::vector<float> left(8192), right(8192);
+    engine.render(left.data(), right.data(), 4096);
+    engine.render(left.data() + 4096, right.data() + 4096, 4096);
+    expect(finite_buffer(left) && finite_buffer(right), "factory preset render finite");
+    expect(rms(left) > 1.0e-3f, "factory preset render is not silent");
+}
+
 int main() {
     test_fft();
     test_staging();
@@ -433,6 +486,7 @@ int main() {
     test_state();
     test_wavetables_and_presets();
     test_wav_and_json_bank();
+    test_factory_resources();
     if (gFails) {
         std::fprintf(stderr, "%d checks failed\n", gFails);
         return 1;

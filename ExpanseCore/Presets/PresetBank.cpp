@@ -192,6 +192,56 @@ struct JsonParser {
         }
         return false;
     }
+    bool skipValue() {
+        skip();
+        if (text[pos] == '{') return skipObject();
+        if (text[pos] == '[') return skipArray();
+        std::string ignored;
+        return parseValue(ignored);
+    }
+    bool skipArray() {
+        if (!consume('[')) return false;
+        skip();
+        if (text[pos] == ']') {
+            pos++;
+            return true;
+        }
+        while (true) {
+            if (!skipValue()) return false;
+            skip();
+            if (text[pos] == ',') {
+                pos++;
+                continue;
+            }
+            if (text[pos] == ']') {
+                pos++;
+                return true;
+            }
+            return false;
+        }
+    }
+    bool skipObject() {
+        if (!consume('{')) return false;
+        skip();
+        if (text[pos] == '}') {
+            pos++;
+            return true;
+        }
+        while (true) {
+            std::string key;
+            if (!parseString(key) || !consume(':') || !skipValue()) return false;
+            skip();
+            if (text[pos] == ',') {
+                pos++;
+                continue;
+            }
+            if (text[pos] == '}') {
+                pos++;
+                return true;
+            }
+            return false;
+        }
+    }
     bool parseObject(std::vector<std::pair<std::string, std::string> > &values, std::string &name, std::string &category) {
         if (!consume('{')) return false;
         skip();
@@ -203,7 +253,11 @@ struct JsonParser {
             std::string key;
             if (!parseString(key) || !consume(':')) return false;
             skip();
-            if (text[pos] == '{') {
+            if (text[pos] == '[') {
+                // Converted presets store missingProperties and userSamples as arrays.
+                // Those arrays are metadata, not document properties.
+                if (!skipArray()) return false;
+            } else if (text[pos] == '{') {
                 // Nested parameter or string maps are flattened into the payload.
                 std::string nestedName;
                 std::string nestedCategory;
