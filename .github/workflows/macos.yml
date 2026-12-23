@@ -8,10 +8,9 @@ on:
 
 jobs:
   build-auval:
-    # Same hosted image that completed the iOS build. macos-15 was available
-    # while this job sat in the queue, so stay on that label and give the
-    # build plus auval a long execution window once a runner is assigned.
-    runs-on: macos-15
+    # macos-15 did not acquire a runner for the Milestone 2 push. Use macos-14
+    # and keep a long execution window once a runner is assigned.
+    runs-on: macos-14
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
