@@ -56,17 +56,29 @@ pluginkit -a -v "$EXT" || true
 killall -9 AudioComponentRegistrar >/dev/null 2>&1 || true
 sleep 2
 
+# auval -v prints every parameter. With 499 parameters that output can exceed
+# the hosted runner log and hide the final result, so keep the full transcript
+# in a file and require the success line before treating the step as passed.
+AUVAL_LOG="${RUNNER_TEMP:-/tmp}/auval-expanse.log"
 set +e
-perl -e 'alarm 180; exec @ARGV' auval -v aumu xpns Blam
+perl -e 'alarm 180; exec @ARGV' auval -v aumu xpns Blam >"$AUVAL_LOG" 2>&1
 status=$?
 set -e
-if [ "$status" -ne 0 ]; then
+echo "---- auval summary ----"
+grep -E 'VALIDATING AUDIO UNIT|AU VALIDATION|^\* \* |FAIL|ERROR|FATAL' "$AUVAL_LOG" || true
+if [ "$status" -ne 0 ] || ! grep -q 'AU VALIDATION SUCCEEDED' "$AUVAL_LOG"; then
+    echo "---- auval tail ----"
+    tail -n 80 "$AUVAL_LOG" || true
     echo "---- auval -a (Expanse / Blam) ----"
     auval -a 2>/dev/null | grep -i -e expanse -e Blam -e xpns || true
     echo "---- pluginkit ----"
     pluginkit -m -A -v 2>/dev/null | grep -i -e expanse -e blamsoft || true
     echo "---- extension signature ----"
     codesign -d --entitlements :- "$EXT" || true
+    if [ "$status" -eq 0 ]; then
+        exit 1
+    fi
     exit "$status"
 fi
+echo "AU VALIDATION SUCCEEDED"
 echo "auval passed"
