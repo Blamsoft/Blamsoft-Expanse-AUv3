@@ -33,7 +33,7 @@ static const char *kFactoryNames[] = {
     "XTable PWM 3.wav", "XTable Spectral.wav", "XTable Squarer.wav"
 };
 
-WavetableBank::WavetableBank() {
+WavetableBank::WavetableBank() : loadedFactoryFiles_(0) {
     for (const char *name : kFactoryNames) {
         factoryNames_.push_back(name);
     }
@@ -51,21 +51,27 @@ const char *WavetableBank::factoryFileName(int index) const {
     return factoryNames_[index].c_str();
 }
 
+int WavetableBank::loadedFactoryFileCount() const {
+    return loadedFactoryFiles_;
+}
+
+bool WavetableBank::usingFactoryTables() const {
+    return loadedFactoryFiles_ > 0;
+}
+
 static float wave_sample(int kind, int frame, int i) {
     float x = (float)i / (float)kFrameSize;
     float morph = (float)frame / (float)(kOscFrames - 1);
     switch (kind) {
-        case 0: // Sine
+        case 0:
             return sinf(2.0f * (float)M_PI * x);
-        case 1: { // Saw
+        case 1:
             return 2.0f * x - 1.0f;
-        }
-        case 2: // Square
+        case 2:
             return x < 0.5f ? 1.0f : -1.0f;
-        case 3: { // Triangle
+        case 3:
             return x < 0.5f ? (4.0f * x - 1.0f) : (3.0f - 4.0f * x);
-        }
-        default: { // Harmonic Morph: sine -> brighter additive stack
+        default: {
             float y = 0.0f;
             int harmonics = 1 + (int)(morph * 15.0f);
             for (int h = 1; h <= harmonics; h++) {
@@ -79,6 +85,11 @@ static float wave_sample(int kind, int frame, int i) {
 void WavetableBank::generateOscTable(WavetablePcm &table, int kind) const {
     table.sampleRate = 44100;
     table.frameSize = kFrameSize;
+    table.frameCount = kOscFrames;
+    table.hasSerumChunk = false;
+    table.serumInterpolation = 0;
+    table.serumFactory = false;
+    table.serumComment.clear();
     table.samples.assign((size_t)kOscFrames * kFrameSize, 0.0f);
     for (int frame = 0; frame < kOscFrames; frame++) {
         for (int i = 0; i < kFrameSize; i++) {
@@ -86,7 +97,6 @@ void WavetableBank::generateOscTable(WavetablePcm &table, int kind) const {
             if (kind == 4) {
                 sample = wave_sample(4, frame, i);
             } else {
-                // Mild morph across frames so wavetable position is audible.
                 float base = wave_sample(kind, frame, i);
                 float next = wave_sample((kind + 1) % 4, frame, i);
                 float t = (float)frame / (float)(kOscFrames - 1);
@@ -101,6 +111,11 @@ void WavetableBank::generateLfoTable(WavetablePcm &table) const {
     table.name = "LFO Shapes";
     table.sampleRate = 44100;
     table.frameSize = kFrameSize;
+    table.frameCount = kLfoFrames;
+    table.hasSerumChunk = false;
+    table.serumInterpolation = 0;
+    table.serumFactory = false;
+    table.serumComment.clear();
     table.samples.assign((size_t)kLfoFrames * kFrameSize, 0.0f);
     for (int frame = 0; frame < kLfoFrames; frame++) {
         int shape = frame % 6;
@@ -121,15 +136,18 @@ void WavetableBank::generateLfoTable(WavetablePcm &table) const {
 }
 
 void WavetableBank::loadProceduralTables() {
-    tables_.clear();
+    procedural_.clear();
     const char *names[] = {"Sine", "Saw", "Square", "Triangle", "Harmonic Morph"};
     for (int i = 0; i < 5; i++) {
         WavetablePcm table;
         table.name = names[i];
         generateOscTable(table, i);
-        tables_.push_back(table);
+        procedural_.push_back(table);
     }
-    generateLfoTable(lfo_);
+    generateLfoTable(proceduralLfo_);
+    tables_ = procedural_;
+    lfo_ = proceduralLfo_;
+    loadedFactoryFiles_ = 0;
 }
 
 static uint32_t read_u32(const unsigned char *p) {
@@ -139,7 +157,70 @@ static uint16_t read_u16(const unsigned char *p) {
     return (uint16_t)p[0] | ((uint16_t)p[1] << 8);
 }
 
+static bool parse_serum_clm(const unsigned char *data, uint32_t size, WavetablePcm &out) {
+    if (!data || size < 7) {
+        return false;
+    }
+    if (data[0] != '<' || data[1] != '!' || data[2] != '>') {
+        return false;
+    }
+    std::string text((const char *)data, (size_t)size);
+    size_t pos = 3;
+    while (pos < text.size() && (text[pos] == ' ' || text[pos] == '\t')) {
+        pos++;
+    }
+    int frame = 0;
+    bool any = false;
+    while (pos < text.size() && text[pos] >= '0' && text[pos] <= '9') {
+        frame = frame * 10 + (text[pos] - '0');
+        pos++;
+        any = true;
+    }
+    if (!any || frame <= 0) {
+        return false;
+    }
+    out.frameSize = frame;
+    out.hasSerumChunk = true;
+    while (pos < text.size() && (text[pos] == ' ' || text[pos] == '\t')) {
+        pos++;
+    }
+    // Flags are eight ASCII digits: interpolation, factory, then six reserved.
+    if (pos + 8 <= text.size()) {
+        bool digits = true;
+        for (int i = 0; i < 8; i++) {
+            if (text[pos + i] < '0' || text[pos + i] > '9') {
+                digits = false;
+                break;
+            }
+        }
+        if (digits) {
+            out.serumInterpolation = text[pos] - '0';
+            out.serumFactory = text[pos + 1] == '1';
+            pos += 8;
+        }
+    }
+    while (pos < text.size() && (text[pos] == ' ' || text[pos] == '\t' || text[pos] == '\0')) {
+        pos++;
+    }
+    out.serumComment = text.substr(pos);
+    while (!out.serumComment.empty() && (out.serumComment.back() == '\0' || out.serumComment.back() == ' ')) {
+        out.serumComment.pop_back();
+    }
+    return true;
+}
+
 bool WavetableBank::loadWavFile(const char *path, WavetablePcm &out) const {
+    out.samples.clear();
+    out.sampleRate = 0;
+    out.frameSize = kFrameSize;
+    out.frameCount = 0;
+    out.hasSerumChunk = false;
+    out.serumInterpolation = 0;
+    out.serumFactory = false;
+    out.serumComment.clear();
+    if (!path) {
+        return false;
+    }
     std::ifstream in(path, std::ios::binary);
     if (!in) {
         return false;
@@ -152,53 +233,77 @@ bool WavetableBank::loadWavFile(const char *path, WavetablePcm &out) const {
     int audioFormat = 0, channels = 0, sampleRate = 0, bits = 0;
     const unsigned char *data = NULL;
     uint32_t dataSize = 0;
-    int clmFrame = 0;
+    bool sawClm = false;
     while (pos + 8 <= bytes.size()) {
         const unsigned char *chunk = bytes.data() + pos;
         uint32_t size = read_u32(chunk + 4);
+        if (pos + 8 + (size_t)size > bytes.size()) {
+            return false;
+        }
         if (memcmp(chunk, "fmt ", 4) == 0 && size >= 16) {
             audioFormat = read_u16(chunk + 8);
             channels = read_u16(chunk + 10);
             sampleRate = (int)read_u32(chunk + 12);
             bits = read_u16(chunk + 22);
-        } else if (memcmp(chunk, "clm ", 4) == 0 && size >= 8) {
-            // Serum clm chunk: "<!>" plus frame size.
-            if (size >= 8) {
-                clmFrame = (int)read_u32(chunk + 8 + 4);
+            // WAVE_FORMAT_EXTENSIBLE stores the real format in the extension GUID.
+            if (audioFormat == 0xFFFE && size >= 40) {
+                audioFormat = read_u16(chunk + 8 + 24);
+            }
+        } else if (memcmp(chunk, "clm ", 4) == 0) {
+            sawClm = parse_serum_clm(chunk + 8, size, out);
+            if (!sawClm) {
+                return false;
             }
         } else if (memcmp(chunk, "data", 4) == 0) {
             data = chunk + 8;
             dataSize = size;
         }
-        pos += 8 + size + (size & 1);
+        size_t advance = 8 + (size_t)size + (size & 1);
+        if (advance < 8) {
+            return false;
+        }
+        pos += advance;
     }
     if (!data || channels < 1 || sampleRate <= 0) {
         return false;
     }
-    int bytesPer = bits / 8;
-    if (bytesPer <= 0) {
+    bool pcm16 = audioFormat == 1 && bits == 16;
+    bool float32 = audioFormat == 3 && bits == 32;
+    bool pcm24 = audioFormat == 1 && bits == 24;
+    bool pcm32 = audioFormat == 1 && bits == 32;
+    if (!pcm16 && !float32 && !pcm24 && !pcm32) {
         return false;
     }
-    int frames = (int)(dataSize / (uint32_t)(bytesPer * channels));
-    out.samples.assign((size_t)frames, 0.0f);
+    int bytesPer = bits / 8;
+    uint32_t frameBytes = (uint32_t)(bytesPer * channels);
+    if (frameBytes == 0 || dataSize < frameBytes) {
+        return false;
+    }
+    int sampleCount = (int)(dataSize / frameBytes);
+    int frameSize = out.frameSize > 0 ? out.frameSize : kFrameSize;
+    if (frameSize != kFrameSize || sampleCount < frameSize || (sampleCount % frameSize) != 0) {
+        return false;
+    }
+    out.samples.assign((size_t)sampleCount, 0.0f);
     out.sampleRate = sampleRate;
-    out.frameSize = clmFrame > 0 ? clmFrame : kFrameSize;
-    for (int i = 0; i < frames; i++) {
+    out.frameSize = frameSize;
+    out.frameCount = sampleCount / frameSize;
+    for (int i = 0; i < sampleCount; i++) {
         float sum = 0.0f;
         for (int c = 0; c < channels; c++) {
-            const unsigned char *s = data + (i * channels + c) * bytesPer;
+            const unsigned char *s = data + ((size_t)i * channels + (size_t)c) * (size_t)bytesPer;
             float v = 0.0f;
-            if (audioFormat == 3 && bits == 32) {
+            if (float32) {
                 uint32_t u = read_u32(s);
                 memcpy(&v, &u, 4);
-            } else if (bits == 16) {
+            } else if (pcm16) {
                 int16_t iv = (int16_t)read_u16(s);
                 v = iv / 32768.0f;
-            } else if (bits == 24) {
+            } else if (pcm24) {
                 int32_t iv = (int32_t)s[0] | ((int32_t)s[1] << 8) | ((int32_t)s[2] << 16);
                 if (iv & 0x800000) iv |= ~0xFFFFFF;
                 v = iv / 8388608.0f;
-            } else if (bits == 32 && audioFormat == 1) {
+            } else if (pcm32) {
                 int32_t iv = (int32_t)read_u32(s);
                 v = iv / 2147483648.0f;
             }
@@ -210,30 +315,39 @@ bool WavetableBank::loadWavFile(const char *path, WavetablePcm &out) const {
 }
 
 bool WavetableBank::loadDirectory(const char *directory) {
-    if (!directory) {
+    loadProceduralTables();
+    if (!directory || !directory[0]) {
         return false;
     }
-    bool any = false;
-    std::vector<WavetablePcm> loaded;
-    for (const std::string &name : factoryNames_) {
-        std::string path = std::string(directory) + "/" + name;
+    int loaded = 0;
+    std::vector<WavetablePcm> slots;
+    slots.reserve(factoryNames_.size());
+    for (size_t i = 0; i < factoryNames_.size(); i++) {
+        std::string path = std::string(directory) + "/" + factoryNames_[i];
         WavetablePcm pcm;
-        pcm.name = name;
+        pcm.name = factoryNames_[i];
         if (loadWavFile(path.c_str(), pcm)) {
-            loaded.push_back(pcm);
-            any = true;
+            slots.push_back(pcm);
+            loaded++;
+        } else {
+            // Keep the Reason select index stable when a factory file is absent.
+            WavetablePcm fallback = procedural_[i % procedural_.size()];
+            fallback.name = factoryNames_[i];
+            slots.push_back(fallback);
         }
     }
-    if (any && loaded.size() == factoryNames_.size()) {
-        tables_ = loaded;
+    if (loaded > 0) {
+        tables_ = slots;
+        loadedFactoryFiles_ = loaded;
     }
     std::string lfoPath = std::string(directory) + "/LFO Shapes.wav";
     WavetablePcm lfo;
+    lfo.name = "LFO Shapes.wav";
     if (loadWavFile(lfoPath.c_str(), lfo)) {
         lfo_ = lfo;
-        any = true;
+        loadedFactoryFiles_++;
     }
-    return any;
+    return loadedFactoryFiles_ > 0;
 }
 
 const WavetablePcm *WavetableBank::tableForSelect(int select) const {
@@ -241,7 +355,7 @@ const WavetablePcm *WavetableBank::tableForSelect(int select) const {
         return NULL;
     }
     // Reason default 1000 is the user-sample slot. Until a user sample is loaded,
-    // fall back to the first procedural/factory table so the default patch sounds.
+    // fall back to the first table so the default patch sounds.
     if (select < 0 || select >= (int)tables_.size()) {
         int index = select % (int)tables_.size();
         if (index < 0) index += (int)tables_.size();

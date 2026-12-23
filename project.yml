@@ -45,6 +45,9 @@ targets:
     sources:
       - path: ExpanseAU
       - path: ExpanseCore
+      - path: Resources
+        type: folder
+        buildPhase: resources
       - ExpanseiOS/ExtensionInfo.plist
     settings:
       base:
@@ -77,6 +80,9 @@ targets:
     sources:
       - path: ExpanseAU
       - path: ExpanseCore
+      - path: Resources
+        type: folder
+        buildPhase: resources
       - ExpanseMac/ExpanseAUFactory.m
       - ExpanseMac/ExtensionInfo.plist
     settings:

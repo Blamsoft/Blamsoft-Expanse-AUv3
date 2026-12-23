@@ -2,6 +2,7 @@ build/
 DerivedData/
 Expanse.xcodeproj/
 *.wav
+Resources/Presets/**/*.json
 !docs/**
 __pycache__/
 xcuserdata/

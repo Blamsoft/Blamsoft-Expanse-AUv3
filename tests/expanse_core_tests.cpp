@@ -1,13 +1,17 @@
 #include "ExpanseEngine.h"
 #include "ExpanseHost.h"
-#include "WavetableBank.h"
-#include "PresetBank.h"
 #include "ExpanseParams.h"
+#include "PresetBank.h"
+#include "WavetableBank.h"
 
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <vector>
 
 static int gFails = 0;
@@ -263,6 +267,161 @@ static void test_wavetables_and_presets() {
         "</JukeboxPatch>\r\n";
     expect(engine.loadRepatch(xml), "parse CRLF repatch");
     expect(std::fabs(engine.parameter("volume") - 0.42f) < 1.0e-5f, "repatch volume applied");
+    expect(std::strcmp(presets.preset(0).name.c_str(), "Acid Bass -EX") == 0, "preset 0 stays Acid Bass -EX");
+    expect(std::strcmp(presets.preset(814).category.c_str(), "Sfx") == 0, "preset 814 stays in Sfx");
+}
+
+static void write_u16(std::ofstream &out, uint16_t value) {
+    unsigned char bytes[2] = {(unsigned char)(value & 0xff), (unsigned char)((value >> 8) & 0xff)};
+    out.write((char *)bytes, 2);
+}
+
+static void write_u32(std::ofstream &out, uint32_t value) {
+    unsigned char bytes[4] = {
+        (unsigned char)(value & 0xff),
+        (unsigned char)((value >> 8) & 0xff),
+        (unsigned char)((value >> 16) & 0xff),
+        (unsigned char)((value >> 24) & 0xff)
+    };
+    out.write((char *)bytes, 4);
+}
+
+static void write_wav(const char *path, int format, int bits, const std::vector<float> &samples, const char *clm) {
+    std::ofstream out(path, std::ios::binary);
+    int bytesPer = bits / 8;
+    uint32_t dataSize = (uint32_t)samples.size() * (uint32_t)bytesPer;
+    uint32_t clmSize = clm ? (uint32_t)std::strlen(clm) : 0;
+    uint32_t riffSize = 36 + dataSize + (clm ? (8 + clmSize + (clmSize & 1)) : 0);
+    out.write("RIFF", 4);
+    write_u32(out, riffSize);
+    out.write("WAVE", 4);
+    out.write("fmt ", 4);
+    write_u32(out, 16);
+    write_u16(out, (uint16_t)format);
+    write_u16(out, 1);
+    write_u32(out, 44100);
+    write_u32(out, 44100 * (uint32_t)bytesPer);
+    write_u16(out, (uint16_t)bytesPer);
+    write_u16(out, (uint16_t)bits);
+    if (clm) {
+        out.write("clm ", 4);
+        write_u32(out, clmSize);
+        out.write(clm, clmSize);
+        if (clmSize & 1) out.put('\0');
+    }
+    out.write("data", 4);
+    write_u32(out, dataSize);
+    for (float sample : samples) {
+        if (format == 3 && bits == 32) {
+            uint32_t bitsValue = 0;
+            std::memcpy(&bitsValue, &sample, 4);
+            write_u32(out, bitsValue);
+        } else {
+            int iv = (int)std::lrintf(sample * 32767.0f);
+            if (iv > 32767) iv = 32767;
+            if (iv < -32768) iv = -32768;
+            write_u16(out, (uint16_t)(int16_t)iv);
+        }
+    }
+}
+
+static void test_wav_and_json_bank() {
+    const char *root = "/tmp/expanse_m2_bank";
+    mkdir(root, 0755);
+    std::string wavDir = std::string(root) + "/Wavetables";
+    std::string presetDir = std::string(root) + "/Presets";
+    mkdir(wavDir.c_str(), 0755);
+    mkdir(presetDir.c_str(), 0755);
+    mkdir((presetDir + "/Bass").c_str(), 0755);
+
+    std::vector<float> pcm16(4096);
+    std::vector<float> pcm32(2048 * 4);
+    for (size_t i = 0; i < pcm16.size(); i++) pcm16[i] = (i % 2048) < 1024 ? 0.5f : -0.5f;
+    for (size_t i = 0; i < pcm32.size(); i++) pcm32[i] = std::sin((float)i * 0.01f) * 0.25f;
+    std::string wav16 = wavDir + "/Basic Waves.wav";
+    std::string wav32 = wavDir + "/LFO Shapes.wav";
+    write_wav(wav16.c_str(), 1, 16, pcm16, NULL);
+    write_wav(wav32.c_str(), 3, 32, pcm32, "<!>2048 01000000 wavetable (www.xferrecords.com)");
+
+    WavetableBank bank;
+    WavetablePcm loaded16;
+    expect(bank.loadWavFile(wav16.c_str(), loaded16), "load 16-bit PCM wavetable");
+    expect(loaded16.frameSize == 2048 && loaded16.frameCount == 2, "16-bit wavetable uses 2048-sample frames");
+    expect(std::fabs(loaded16.samples[0] - 0.5f) < 0.001f, "16-bit sample decoded");
+    WavetablePcm loaded32;
+    expect(bank.loadWavFile(wav32.c_str(), loaded32), "load 32-bit float wavetable");
+    expect(loaded32.hasSerumChunk && loaded32.frameSize == 2048, "Serum clm chunk reports 2048");
+    expect(loaded32.serumInterpolation == 0 && loaded32.serumFactory, "Serum interpolation and factory flags parsed");
+    expect(loaded32.frameCount == 4, "float wavetable frame count");
+    expect(std::fabs(loaded32.samples[10] - pcm32[10]) < 1.0e-6f, "32-bit float sample decoded");
+
+    expect(bank.loadDirectory(wavDir.c_str()), "load wavetable directory");
+    expect(bank.usingFactoryTables(), "factory wavetable slot loaded");
+    expect(bank.tableForSelect(0) && bank.tableForSelect(0)->frameCount == 2, "select 0 uses Basic Waves.wav");
+    expect(bank.lfoShapes() && bank.lfoShapes()->hasSerumChunk, "LFO Shapes keeps Serum metadata");
+    WavetableBank missing;
+    expect(!missing.loadDirectory("/tmp/expanse_m2_missing_wavetables"), "missing wavetable folder falls back");
+    expect(missing.tableForSelect(0) && missing.tableForSelect(0)->name == "Sine", "procedural fallback remains");
+
+    PresetBank presets;
+    std::string json = "{\n  \"name\": \"Acid Bass -EX\",\n  \"category\": \"Bass\",\n  \"number\": 0,\n  \"parameters\": {\n";
+    for (int i = 0; i < kExpanseDocumentPropertyCount; i++) {
+        const ExpanseParamInfo &info = kExpanseDocumentProperties[i];
+        if (i) json += ",\n";
+        json += "    \"";
+        json += info.identifier;
+        json += "\": ";
+        if (info.kind == kExpanseParamString) {
+            json += "\"";
+            const char *text = info.defaultString ? info.defaultString : "";
+            for (const char *p = text; *p; p++) {
+                if (*p == '"' || *p == '\\') json += '\\';
+                json += *p;
+            }
+            json += "\"";
+        } else if (info.kind == kExpanseParamBoolean) {
+            json += info.defaultValue >= 0.5f ? "true" : "false";
+        } else {
+            char buf[64];
+            std::snprintf(buf, sizeof(buf), "%.9g", info.defaultValue);
+            json += buf;
+        }
+    }
+    json += "\n  },\n  \"strings\": {}\n}\n";
+    // Override volume after the generated defaults by rewriting the file payload.
+    std::string marker = "\"volume\": ";
+    size_t at = json.find(marker);
+    expect(at != std::string::npos, "generated preset JSON includes volume");
+    size_t end = json.find(',', at);
+    json.replace(at, end - at, "\"volume\": 0.42");
+
+    PresetPayload payload;
+    std::string name, category;
+    expect(presets.loadPresetJson(json.c_str(), payload, name, category), "parse preset JSON");
+    expect(name == "Acid Bass -EX" && category == "Bass", "preset JSON name and category");
+    expect(payload.values.size() >= 499, "preset JSON covers the 499-parameter inventory");
+
+    std::ofstream presetFile(presetDir + "/Bass/Acid Bass -EX.json");
+    presetFile << json;
+    presetFile.close();
+    expect(presets.loadDirectory(presetDir.c_str()), "load preset JSON directory");
+    expect(presets.loadedPayloadCount() == 1, "one preset payload loaded");
+    expect(presets.payload(0) != NULL, "preset 0 payload cached");
+
+    ExpanseEngine engine;
+    engine.prepare(44100.0, 128);
+    expect(engine.loadResources(wavDir.c_str(), presetDir.c_str()), "engine loads resource folders");
+    expect(engine.factoryWavetablesLoaded(), "engine reports factory wavetables");
+    expect(engine.loadPreset(0), "load JSON preset 0");
+    expect(std::fabs(engine.parameter("volume") - 0.42f) < 1.0e-5f, "JSON preset volume applied");
+    ExpanseStateBlob saved;
+    expect(engine.saveState(saved), "save state after JSON preset");
+    engine.setParameter("volume", 0.1f);
+    engine.setParameter("polyphony", 2);
+    expect(engine.loadState(saved), "restore state after JSON preset");
+    expect(std::fabs(engine.parameter("volume") - 0.42f) < 1.0e-5f, "JSON preset volume survives state round-trip");
+    float frame[2048];
+    expect(engine.copyOscillatorFrame(0, frame, 2048) == 2048, "oscillator frame available for display");
 }
 
 int main() {
@@ -273,6 +432,7 @@ int main() {
     test_polyphony_and_matrix_fx();
     test_state();
     test_wavetables_and_presets();
+    test_wav_and_json_bank();
     if (gFails) {
         std::fprintf(stderr, "%d checks failed\n", gFails);
         return 1;

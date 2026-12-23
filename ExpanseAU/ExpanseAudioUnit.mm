@@ -30,6 +30,7 @@ static const AudioUnitParameterID kParamBase = 1000;
     }
     _engine = new ExpanseEngine();
     _restoring.store(false);
+    [self loadBundledResources];
     _engine->prepare(44100.0, 4096);
 
     AVAudioFormat *format = [[AVAudioFormat alloc] initStandardFormatWithSampleRate:44100.0 channels:2];
@@ -299,6 +300,70 @@ static int engineMaxFrames(ExpanseEngine *engine) {
 
 - (BOOL)canProcessInPlace {
     return YES;
+}
+
+static NSString *resourceDirectory(NSString *leaf) {
+    NSBundle *bundle = [NSBundle bundleForClass:[ExpanseAudioUnit class]];
+    NSString *nested = [bundle pathForResource:leaf ofType:nil inDirectory:@"Resources"];
+    if (nested.length) {
+        return nested;
+    }
+    NSString *flat = [bundle pathForResource:leaf ofType:nil];
+    if (flat.length) {
+        return flat;
+    }
+    NSString *beside = [[bundle bundlePath] stringByAppendingPathComponent:[@"Resources" stringByAppendingPathComponent:leaf]];
+    if ([[NSFileManager defaultManager] fileExistsAtPath:beside]) {
+        return beside;
+    }
+    return nil;
+}
+
+- (BOOL)loadBundledResources {
+    NSString *wavetables = resourceDirectory(@"Wavetables");
+    NSString *presets = resourceDirectory(@"Presets");
+    return _engine->loadResources(wavetables.fileSystemRepresentation, presets.fileSystemRepresentation);
+}
+
+- (NSInteger)factoryPresetCount {
+    return _engine->factoryPresetCount();
+}
+
+- (NSString *)factoryPresetNameAtIndex:(NSInteger)index {
+    return [NSString stringWithUTF8String:_engine->factoryPresetName((int)index)];
+}
+
+- (NSString *)factoryPresetCategoryAtIndex:(NSInteger)index {
+    return [NSString stringWithUTF8String:_engine->factoryPresetCategory((int)index)];
+}
+
+- (NSInteger)currentFactoryPresetIndex {
+    return _engine->currentPreset();
+}
+
+- (void)selectFactoryPresetAtIndex:(NSInteger)index {
+    AUAudioUnitPreset *preset = nil;
+    for (AUAudioUnitPreset *candidate in self.factoryPresets) {
+        if (candidate.number == index) {
+            preset = candidate;
+            break;
+        }
+    }
+    if (preset) {
+        self.currentPreset = preset;
+    }
+}
+
+- (NSString *)wavetableNameForOscillator:(NSInteger)oscillator {
+    return [NSString stringWithUTF8String:_engine->oscillatorWavetableName((int)oscillator)];
+}
+
+- (NSInteger)copyOscillatorFrame:(NSInteger)oscillator samples:(float *)samples count:(NSInteger)count {
+    return _engine->copyOscillatorFrame((int)oscillator, samples, (int)count);
+}
+
+- (BOOL)factoryWavetablesLoaded {
+    return _engine->factoryWavetablesLoaded();
 }
 
 @end

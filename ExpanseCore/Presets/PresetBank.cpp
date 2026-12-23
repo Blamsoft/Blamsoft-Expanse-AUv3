@@ -1,72 +1,25 @@
 #include "PresetBank.h"
 
-#include <algorithm>
+#include "FactoryPresetCatalog.h"
+
+#include <ctype.h>
+#include <dirent.h>
 #include <fstream>
 #include <sstream>
-#include <utility>
+#include <stdlib.h>
+#include <string.h>
 
-// Catalog of the 815 factory presets. The .repatch payloads stay out of this
-// public repo until redistribution is confirmed. Numbers follow ARCHITECTURE.md:
-// category order Bass, Lead, Pad, Pluck, Polysynth, Rhythmic, Seq, Sfx, then name.
-PresetBank::PresetBank() {
-    const char *paths[] = {
-        "docs/factory_presets_manifest.csv",
-        "../docs/factory_presets_manifest.csv",
-        "../../docs/factory_presets_manifest.csv"
-    };
-    std::ifstream in;
-    for (const char *path : paths) {
-        in.open(path);
-        if (in) break;
-        in.clear();
+PresetBank::PresetBank() : loadedPayloads_(0) {
+    presets_.reserve((size_t)kFactoryPresetCatalogCount);
+    for (int i = 0; i < kFactoryPresetCatalogCount; i++) {
+        FactoryPresetInfo info;
+        info.number = i;
+        info.category = kFactoryPresetCatalog[i].category;
+        info.name = kFactoryPresetCatalog[i].name;
+        info.displayName = info.category + ": " + info.name;
+        presets_.push_back(info);
     }
-    std::vector<FactoryPresetInfo> raw;
-    if (in) {
-        std::string line;
-        std::getline(in, line); // header
-        while (std::getline(in, line)) {
-            if (line.empty()) continue;
-            // CSV: "category","preset",...
-            std::vector<std::string> cols;
-            std::string cur;
-            bool quoted = false;
-            for (size_t i = 0; i < line.size(); i++) {
-                char c = line[i];
-                if (c == '"') {
-                    quoted = !quoted;
-                } else if (c == ',' && !quoted) {
-                    cols.push_back(cur);
-                    cur.clear();
-                } else {
-                    cur.push_back(c);
-                }
-            }
-            cols.push_back(cur);
-            if (cols.size() < 2) continue;
-            FactoryPresetInfo info;
-            info.category = cols[0];
-            info.name = cols[1];
-            info.displayName = info.category + ": " + info.name;
-            raw.push_back(info);
-        }
-    }
-    const char *order[] = {"Bass", "Lead", "Pad", "Pluck", "Polysynth", "Rhythmic", "Seq", "Sfx"};
-    auto rank = [&](const std::string &category) {
-        for (int i = 0; i < 8; i++) {
-            if (category == order[i]) return i;
-        }
-        return 99;
-    };
-    std::sort(raw.begin(), raw.end(), [&](const FactoryPresetInfo &a, const FactoryPresetInfo &b) {
-        int ra = rank(a.category);
-        int rb = rank(b.category);
-        if (ra != rb) return ra < rb;
-        return a.name < b.name;
-    });
-    for (size_t i = 0; i < raw.size(); i++) {
-        raw[i].number = (int)i;
-        presets_.push_back(raw[i]);
-    }
+    payloads_.resize(presets_.size());
 }
 
 int PresetBank::count() const {
@@ -79,6 +32,29 @@ const FactoryPresetInfo &PresetBank::preset(int number) const {
         return empty;
     }
     return presets_[number];
+}
+
+int PresetBank::indexFor(const std::string &category, const std::string &name) const {
+    for (size_t i = 0; i < presets_.size(); i++) {
+        if (presets_[i].category == category && presets_[i].name == name) {
+            return (int)i;
+        }
+    }
+    return -1;
+}
+
+const PresetPayload *PresetBank::payload(int number) const {
+    if (number < 0 || number >= (int)payloads_.size()) {
+        return NULL;
+    }
+    if (payloads_[number].values.empty()) {
+        return NULL;
+    }
+    return &payloads_[number];
+}
+
+int PresetBank::loadedPayloadCount() const {
+    return loadedPayloads_;
 }
 
 static std::string xml_unescape_line_endings(const std::string &xml) {
@@ -111,12 +87,11 @@ bool PresetBank::loadRepatchXml(const char *xml, std::vector<std::pair<std::stri
         }
         p += 10;
         size_t p2 = tag.find('"', p);
-        std::string name = tag.substr(p, p2 - p);
+        std::string prop = tag.substr(p, p2 - p);
         size_t gt = tag.find('>');
         std::string value = gt == std::string::npos ? "" : tag.substr(gt + 1);
-        values.push_back(std::make_pair(name, value));
+        values.push_back(std::make_pair(prop, value));
         pos = end + 8;
-        // Stop if we leave custom_properties and hit another object after values started.
         size_t nextObject = text.find("<Object ", pos);
         size_t nextValue = text.find("<Value ", pos);
         if (nextObject != std::string::npos && (nextValue == std::string::npos || nextObject < nextValue)) {
@@ -127,4 +102,201 @@ bool PresetBank::loadRepatchXml(const char *xml, std::vector<std::pair<std::stri
         }
     }
     return !values.empty();
+}
+
+struct JsonParser {
+    const char *text;
+    size_t pos;
+    explicit JsonParser(const char *input) : text(input ? input : ""), pos(0) {}
+
+    void skip() {
+        while (text[pos] && isspace((unsigned char)text[pos])) pos++;
+    }
+    bool consume(char c) {
+        skip();
+        if (text[pos] != c) return false;
+        pos++;
+        return true;
+    }
+    bool parseString(std::string &out) {
+        skip();
+        if (text[pos] != '"') return false;
+        pos++;
+        out.clear();
+        while (text[pos] && text[pos] != '"') {
+            if (text[pos] == '\\') {
+                pos++;
+                char esc = text[pos];
+                if (!esc) return false;
+                switch (esc) {
+                    case '"': out.push_back('"'); break;
+                    case '\\': out.push_back('\\'); break;
+                    case '/': out.push_back('/'); break;
+                    case 'n': out.push_back('\n'); break;
+                    case 'r': out.push_back('\r'); break;
+                    case 't': out.push_back('\t'); break;
+                    default: out.push_back(esc); break;
+                }
+                pos++;
+            } else {
+                out.push_back(text[pos++]);
+            }
+        }
+        if (text[pos] != '"') return false;
+        pos++;
+        return true;
+    }
+    bool parseNumber(std::string &out) {
+        skip();
+        size_t start = pos;
+        if (text[pos] == '-' || text[pos] == '+') pos++;
+        bool digits = false;
+        while (isdigit((unsigned char)text[pos])) {
+            digits = true;
+            pos++;
+        }
+        if (text[pos] == '.') {
+            pos++;
+            while (isdigit((unsigned char)text[pos])) {
+                digits = true;
+                pos++;
+            }
+        }
+        if (text[pos] == 'e' || text[pos] == 'E') {
+            pos++;
+            if (text[pos] == '+' || text[pos] == '-') pos++;
+            while (isdigit((unsigned char)text[pos])) pos++;
+        }
+        if (!digits) return false;
+        out.assign(text + start, pos - start);
+        return true;
+    }
+    bool parseValue(std::string &out) {
+        skip();
+        if (text[pos] == '"') return parseString(out);
+        if (text[pos] == '-' || text[pos] == '+' || isdigit((unsigned char)text[pos])) return parseNumber(out);
+        if (strncmp(text + pos, "true", 4) == 0) {
+            pos += 4;
+            out = "1";
+            return true;
+        }
+        if (strncmp(text + pos, "false", 5) == 0) {
+            pos += 5;
+            out = "0";
+            return true;
+        }
+        if (strncmp(text + pos, "null", 4) == 0) {
+            pos += 4;
+            out.clear();
+            return true;
+        }
+        return false;
+    }
+    bool parseObject(std::vector<std::pair<std::string, std::string> > &values, std::string &name, std::string &category) {
+        if (!consume('{')) return false;
+        skip();
+        if (text[pos] == '}') {
+            pos++;
+            return true;
+        }
+        while (true) {
+            std::string key;
+            if (!parseString(key) || !consume(':')) return false;
+            skip();
+            if (text[pos] == '{') {
+                // Nested parameter or string maps are flattened into the payload.
+                std::string nestedName;
+                std::string nestedCategory;
+                if (!parseObject(values, nestedName, nestedCategory)) return false;
+            } else {
+                std::string value;
+                if (!parseValue(value)) return false;
+                if (key == "name") name = value;
+                else if (key == "category") category = value;
+                else if (key == "number") {
+                    // Catalog order owns the preset number. The field is accepted and ignored.
+                } else {
+                    values.push_back(std::make_pair(key, value));
+                }
+            }
+            skip();
+            if (text[pos] == ',') {
+                pos++;
+                continue;
+            }
+            if (text[pos] == '}') {
+                pos++;
+                return true;
+            }
+            return false;
+        }
+    }
+};
+
+bool PresetBank::loadPresetJson(const char *json, PresetPayload &payload, std::string &name, std::string &category) const {
+    payload.values.clear();
+    name.clear();
+    category.clear();
+    JsonParser parser(json);
+    if (!parser.parseObject(payload.values, name, category)) {
+        return false;
+    }
+    parser.skip();
+    return parser.text[parser.pos] == '\0' && !payload.values.empty();
+}
+
+static bool read_file(const std::string &path, std::string &out) {
+    std::ifstream in(path.c_str());
+    if (!in) return false;
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    out = ss.str();
+    return true;
+}
+
+static std::string stem_name(const std::string &filename) {
+    if (filename.size() > 5 && filename.substr(filename.size() - 5) == ".json") {
+        return filename.substr(0, filename.size() - 5);
+    }
+    return filename;
+}
+
+bool PresetBank::loadDirectory(const char *directory) {
+    loadedPayloads_ = 0;
+    payloads_.assign(presets_.size(), PresetPayload());
+    if (!directory || !directory[0]) {
+        return false;
+    }
+    static const char *categories[] = {
+        "Bass", "Lead", "Pad", "Pluck", "Polysynth", "Rhythmic", "Seq", "Sfx"
+    };
+    for (const char *category : categories) {
+        std::string folder = std::string(directory) + "/" + category;
+        DIR *dir = opendir(folder.c_str());
+        if (!dir) continue;
+        while (dirent *entry = readdir(dir)) {
+            std::string filename = entry->d_name;
+            if (filename.size() < 6 || filename.substr(filename.size() - 5) != ".json") {
+                continue;
+            }
+            std::string text;
+            if (!read_file(folder + "/" + filename, text)) {
+                continue;
+            }
+            PresetPayload payload;
+            std::string name;
+            std::string fileCategory;
+            if (!loadPresetJson(text.c_str(), payload, name, fileCategory)) {
+                continue;
+            }
+            if (name.empty()) name = stem_name(filename);
+            if (fileCategory.empty()) fileCategory = category;
+            int index = indexFor(fileCategory, name);
+            if (index < 0) continue;
+            payloads_[index] = payload;
+            loadedPayloads_++;
+        }
+        closedir(dir);
+    }
+    return loadedPayloads_ > 0;
 }

@@ -14,6 +14,7 @@ if [ -z "$CXX" ]; then
 fi
 
 python3 "$ROOT/scripts/generate_params.py"
+python3 "$ROOT/scripts/generate_preset_catalog.py"
 
 INCLUDES="
 -I$ROOT/ExpanseCore/Host
@@ -34,6 +35,7 @@ $ROOT/ExpanseCore/Engine/ExpanseDerived.cpp
 $ROOT/ExpanseCore/Engine/ExpanseEngine.cpp
 $ROOT/ExpanseCore/Wavetables/WavetableBank.cpp
 $ROOT/ExpanseCore/Presets/PresetBank.cpp
+$ROOT/ExpanseCore/Presets/FactoryPresetCatalog.cpp
 $ROOT/ExpanseCore/DSP/dsp.cpp
 $ROOT/ExpanseCore/DSP/voice.cpp
 $ROOT/ExpanseCore/DSP/oscillators.cpp

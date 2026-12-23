@@ -10,7 +10,7 @@ Expanse is Blamsoft's wavetable synthesizer for Reason (source: [Blamsoft/Blamso
 - Host-free tests: `bash tests/run_core_tests.sh`.
 - Xcode project: `xcodegen generate` from `project.yml`.
 
-> Status: Milestone 1. The shared C++ core, host-free tests, and iOS/macOS AUv3 scaffolds are in place. Factory wavetables and `.repatch` presets are not committed yet.
+> Status: Milestone 2. WAV and JSON bank loaders, plus separate iOS and macOS panels, are in place. Factory wavetables and preset payloads are not committed yet. The panels still need visual approval before shipping.
 
 ## Documents
 

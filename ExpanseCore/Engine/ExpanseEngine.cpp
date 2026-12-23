@@ -384,6 +384,9 @@ bool ExpanseEngine::saveState(ExpanseStateBlob &out) const {
 }
 
 bool ExpanseEngine::loadState(const ExpanseStateBlob &in) {
+    // A restore replaces the document. Drop parameter edits that were queued
+    // before the restore so they cannot overwrite the restored values.
+    impl_->params.clear();
     ExpanseApplyDefaults(impl_->data);
     for (size_t i = 0; i < in.numbers.size(); i++) {
         ExpanseApplyNumber(impl_->data, in.numbers[i].first.c_str(), in.numbers[i].second);
@@ -398,20 +401,49 @@ bool ExpanseEngine::loadState(const ExpanseStateBlob &in) {
     return true;
 }
 
+static void apply_preset_values(ExpanseEngine::Impl *impl, const std::vector<std::pair<std::string, std::string> > &values) {
+    for (size_t i = 0; i < values.size(); i++) {
+        const ExpanseParamInfo *info = ExpanseFindParam(values[i].first.c_str());
+        if (!info) continue;
+        if (info->kind == kExpanseParamString) {
+            ExpanseApplyString(impl->data, info->identifier, values[i].second.c_str());
+        } else if (info->kind == kExpanseParamBoolean) {
+            const std::string &text = values[i].second;
+            bool on = text == "true" || text == "1" || text == "1.0";
+            ExpanseApplyNumber(impl->data, info->identifier, on ? 1.0f : 0.0f);
+        } else {
+            ExpanseApplyNumber(impl->data, info->identifier, (float)atof(values[i].second.c_str()));
+        }
+    }
+}
+
 bool ExpanseEngine::loadPreset(int factoryIndex) {
     if (factoryIndex < 0 || factoryIndex >= impl_->presets.count()) {
         return false;
     }
-    // Factory .repatch payloads are not in this public repo yet. Loading a
-    // catalog entry restores motherboard defaults so hosts can enumerate all
-    // 815 names with stable numbers. When the bank is cleared, this path will
-    // apply the converted preset values and fill missing properties from defaults.
+    // Missing properties take motherboard defaults. Factory JSON payloads are
+    // applied when Resources/Presets contains a matching file. Until those
+    // files are cleared for this repo, the catalog still loads defaults.
+    impl_->params.clear();
     ExpanseApplyDefaults(impl_->data);
+    const PresetPayload *payload = impl_->presets.payload(factoryIndex);
+    if (payload) {
+        apply_preset_values(impl_, payload->values);
+    }
     impl_->presetNumber = factoryIndex;
     bind_wavetables(impl_);
     fire_changes(impl_);
     ExpanseUpdateDerived(&impl_->data, impl_->dsp);
     return true;
+}
+
+bool ExpanseEngine::loadResources(const char *wavetableDirectory, const char *presetDirectory) {
+    bool wavetables = impl_->wavetables.loadDirectory(wavetableDirectory);
+    bool presets = impl_->presets.loadDirectory(presetDirectory);
+    bind_wavetables(impl_);
+    fire_changes(impl_);
+    ExpanseUpdateDerived(&impl_->data, impl_->dsp);
+    return wavetables || presets;
 }
 
 bool ExpanseEngine::loadRepatch(const char *xml) {
@@ -420,17 +452,7 @@ bool ExpanseEngine::loadRepatch(const char *xml) {
         return false;
     }
     ExpanseApplyDefaults(impl_->data);
-    for (size_t i = 0; i < values.size(); i++) {
-        const ExpanseParamInfo *info = ExpanseFindParam(values[i].first.c_str());
-        if (!info) continue;
-        if (info->kind == kExpanseParamString) {
-            ExpanseApplyString(impl_->data, info->identifier, values[i].second.c_str());
-        } else if (info->kind == kExpanseParamBoolean) {
-            ExpanseApplyNumber(impl_->data, info->identifier, values[i].second == "true" || values[i].second == "1" ? 1.0f : 0.0f);
-        } else {
-            ExpanseApplyNumber(impl_->data, info->identifier, (float)atof(values[i].second.c_str()));
-        }
-    }
+    apply_preset_values(impl_, values);
     bind_wavetables(impl_);
     fire_changes(impl_);
     ExpanseUpdateDerived(&impl_->data, impl_->dsp);
@@ -443,6 +465,75 @@ int ExpanseEngine::factoryPresetCount() const {
 
 const char *ExpanseEngine::factoryPresetName(int index) const {
     return impl_->presets.preset(index).displayName.c_str();
+}
+
+const char *ExpanseEngine::factoryPresetCategory(int index) const {
+    return impl_->presets.preset(index).category.c_str();
+}
+
+int ExpanseEngine::loadedPresetPayloadCount() const {
+    return impl_->presets.loadedPayloadCount();
+}
+
+bool ExpanseEngine::factoryWavetablesLoaded() const {
+    return impl_->wavetables.usingFactoryTables();
+}
+
+const char *ExpanseEngine::oscillatorWavetableName(int oscillator) const {
+    if (oscillator < 0 || oscillator > 3) {
+        return "";
+    }
+    int select = 0;
+    switch (oscillator) {
+        case 0: select = impl_->data.osc1_wavetable_select; break;
+        case 1: select = impl_->data.osc2_wavetable_select; break;
+        case 2: select = impl_->data.osc3_wavetable_select; break;
+        default: select = impl_->data.osc4_wavetable_select; break;
+    }
+    const WavetablePcm *pcm = impl_->wavetables.tableForSelect(select);
+    return pcm ? pcm->name.c_str() : "";
+}
+
+int ExpanseEngine::copyOscillatorFrame(int oscillator, float *samples, int count) const {
+    if (!samples || count <= 0 || oscillator < 0 || oscillator > 3) {
+        return 0;
+    }
+    flushPending();
+    int select = 0;
+    float position = 0.0f;
+    switch (oscillator) {
+        case 0:
+            select = impl_->data.osc1_wavetable_select;
+            position = impl_->data.osc1_wavetable_position;
+            break;
+        case 1:
+            select = impl_->data.osc2_wavetable_select;
+            position = impl_->data.osc2_wavetable_position;
+            break;
+        case 2:
+            select = impl_->data.osc3_wavetable_select;
+            position = impl_->data.osc3_wavetable_position;
+            break;
+        default:
+            select = impl_->data.osc4_wavetable_select;
+            position = impl_->data.osc4_wavetable_position;
+            break;
+    }
+    const WavetablePcm *pcm = impl_->wavetables.tableForSelect(select);
+    if (!pcm || pcm->frameSize <= 0 || pcm->frameCount <= 0) {
+        return 0;
+    }
+    if (position < 0.0f) position = 0.0f;
+    if (position > 1.0f) position = 1.0f;
+    int frame = (int)(position * (float)(pcm->frameCount - 1) + 0.5f);
+    if (frame < 0) frame = 0;
+    if (frame >= pcm->frameCount) frame = pcm->frameCount - 1;
+    int n = count < pcm->frameSize ? count : pcm->frameSize;
+    const float *src = pcm->samples.data() + (size_t)frame * (size_t)pcm->frameSize;
+    for (int i = 0; i < n; i++) {
+        samples[i] = src[i];
+    }
+    return n;
 }
 
 int ExpanseEngine::currentPreset() const {

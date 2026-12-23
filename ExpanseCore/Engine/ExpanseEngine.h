@@ -42,9 +42,15 @@ public:
     bool loadState(const ExpanseStateBlob &in);
     bool loadPreset(int factoryIndex);
     bool loadRepatch(const char *xml);
+    bool loadResources(const char *wavetableDirectory, const char *presetDirectory);
     int factoryPresetCount() const;
     const char *factoryPresetName(int index) const;
+    const char *factoryPresetCategory(int index) const;
+    int loadedPresetPayloadCount() const;
     int currentPreset() const;
+    bool factoryWavetablesLoaded() const;
+    const char *oscillatorWavetableName(int oscillator) const;
+    int copyOscillatorFrame(int oscillator, float *samples, int count) const;
     double latencySeconds() const;
     float parameter(const char *identifier) const;
     const char *stringProperty(const char *identifier) const;
